@@ -112,7 +112,7 @@ main{max-width:1240px;margin:auto;padding:16px}
 .bug .prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:rgba(255,255,255,.85)}
 .bug.me{background:linear-gradient(100deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 70%,#000) 100%);box-shadow:inset 0 -3px 0 var(--acc),0 4px 14px rgba(0,0,0,.18)}
 .bug.me .st{background:var(--acc);color:#1a1400}
-.bug.me .lg{box-shadow:0 0 0 3px var(--acc);animation:otc 1.4s infinite}
+.bug.me .lg{box-shadow:0 0 0 3px var(--acc);animation:otc 3s ease-in-out infinite}
 @keyframes otc{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 30%,transparent)}}
 .bug.paused .st{background:#fff;color:#111}
 body.inroom header{padding:10px 16px}
@@ -162,8 +162,10 @@ body.inroom header button{min-height:36px;font-size:14px}
 #ticker .tk{flex:none;scroll-snap-align:start;min-width:170px;border-radius:12px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--turf);font-size:14px;line-height:1.25}
 #ticker .tk small{color:var(--mute);display:block}
 #ticker .tk b{display:block;font-size:16px}
-#ticker .tk.fresh{animation:pop .7s cubic-bezier(.22,.8,.3,1)}
-@keyframes pop{from{opacity:.35;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
+#ticker .tk.fresh{animation:pop .9s ease-out}
+@keyframes pop{from{opacity:.4}to{opacity:1}}
+@keyframes wave{0%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+@keyframes waveOnce{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 @keyframes otcGlow{0%,100%{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 3px rgba(246,185,26,.55)) drop-shadow(0 4px 6px rgba(60,40,5,.15))}50%{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 9px rgba(246,185,26,.9)) drop-shadow(0 4px 6px rgba(60,40,5,.15))}}
 /* board grid */
 .rounds{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;align-items:center}
@@ -197,12 +199,15 @@ body.inroom header button{min-height:36px;font-size:14px}
 .tw .card{border:0!important;border-radius:3px;padding-bottom:9px!important;background:var(--paper)!important;box-shadow:none!important}
 .tw .card.empty{background:#fbf7ea!important}
 .tw .card.empty .band{opacity:.9}
-.tw.now{animation:otcGlow 2.4s ease-in-out infinite}
+.tw.now{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 5px rgba(246,185,26,.7)) drop-shadow(0 6px 8px rgba(60,40,5,.16))}
+.tw.now .card::before,.tw.fresh .card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;will-change:transform}
+.tw.now .card::before{background:linear-gradient(100deg,transparent 15%,rgba(255,232,150,.35) 35%,rgba(255,246,210,.9) 50%,rgba(255,232,150,.35) 65%,transparent 85%);animation:wave 2.8s cubic-bezier(.45,.05,.55,.95) infinite}
+.tw.fresh .card::before{background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.85) 50%,transparent 75%);animation:waveOnce 1.4s cubic-bezier(.35,.1,.25,1) 1 both}
 .tw.now .card{background:#fff8de!important}
 .tw .card.mine{box-shadow:inset 0 -9px 0 var(--acc)!important;background:#ffefbf!important}
 .tw .card.empty.mine{background:#fff3cf!important}
 .tw:nth-child(4n+1){rotate:-.4deg}.tw:nth-child(4n+3){rotate:.35deg}
-.tw.fresh{animation:pop .7s cubic-bezier(.22,.8,.3,1)}
+.tw.fresh{animation:pop .9s ease-out}
 
 .rounds .dens{margin-left:auto}
 .card .band{display:flex;align-items:center;gap:6px;margin:-8px -10px 6px;padding:4px 8px;background:var(--tc);border-bottom:3px solid var(--t2);color:#fff;font:700 15px/1.1 var(--fb)}
@@ -280,7 +285,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 .rr .sr{font-size:12px;color:var(--mute);text-align:right;line-height:1.2}
 .lobby{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;margin-top:10px;border-radius:12px;color:#fff;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),rgba(255,255,255,.35) calc(12.5% - 2px) 12.5%),repeating-linear-gradient(90deg,var(--turf) 0 12.5%,var(--turf2) 12.5% 25%);box-shadow:inset 0 -4px 0 var(--acc)}
 .lobby h2{font-size:22px;line-height:1.1}
-.lobby .tx{flex:1 1 260px}
+.lobby .ltx{flex:1 1 260px}
 .lobby p{margin:2px 0 0;font-size:14px;opacity:.9}
 .lobby .row{display:flex;gap:8px;flex:1 1 260px;justify-content:flex-end}
 .lobby .row button{flex:1 1 0;min-height:48px;font-size:16px;padding:0 12px}
@@ -301,7 +306,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 <section id="room" class="hide">
   <div class="bug" id="bug"><div class="lg" id="cLogo"></div><div class="bt"><div id="cTeam"></div><div class="b2" id="cPick"></div></div>
     <div class="act"><button id="pauseBtn" aria-label="Pause draft"></button><button id="tradeBtn" class="wide" aria-label="Trade"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg><span class="tl">Trade</span></button><button id="undoBtn" aria-label="Undo my last pick"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div><i class="prog" id="prog"></i></div>
-  <div id="lobby" class="lobby hide"><div class="tx"><h2>Draft room</h2><p id="lobbyTxt"></p></div><div class="row"><button class="ghost" id="lobbyTrade">Trade first</button><button class="pri" id="goBtn">Kick off draft</button></div></div>
+  <div id="lobby" class="lobby hide"><div class="ltx"><h2>Draft room</h2><p id="lobbyTxt"></p></div><div class="row"><button class="ghost" id="lobbyTrade">Trade first</button><button class="pri" id="goBtn">Kick off draft</button></div></div>
   <button id="callBar" class="hide"><i class="ring"></i><span id="callTxt"></span><span>View offers</span></button>
   <button id="pickCta" class="pri hide">You're on the clock: choose your player</button>
   <div id="ticker" aria-label="Latest picks"></div>
@@ -353,7 +358,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 .strip.now{border-color:var(--acc);background:#fff8de}
 .pill{font:700 12px var(--fb);padding:2px 9px;border-radius:99px;background:#efeadb;color:var(--ink);white-space:nowrap}
 .pill.up{background:#dcf1e3;color:#15703a}.pill.dn{background:#fbe2dc;color:#a3311e}.pill.tr{background:#fff0bd;color:#6b5000}.pill.nd{background:var(--acc);color:#2a1d00}.pill.pts{background:#e6eef7;color:#24476e}
-.tcards{display:grid;gap:20px}
+.tcards{display:grid;gap:26px}
 #results .bar{position:static;border-top:0;margin-top:0}
 @media(max-width:600px){
  .thead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
@@ -366,7 +371,7 @@ body.inroom header button{min-height:36px;font-size:14px}
  .strip.asset{grid-template-columns:52px minmax(0,1fr) auto}
  .strip.asset .tags{grid-column:auto}
 }
-.tx{border-radius:12px;overflow:hidden;background:#f3eddc;border:1px solid #e0d6bb;box-shadow:0 2px 6px rgba(40,30,10,.12)}
+.tx{border-radius:12px;overflow:hidden;background:#f3eddc;border:2px solid #cbbd94;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 0 #b9a979,0 2px 0 #b9a979,0 3px 0 #b9a979,0 4px 0 #b9a979,0 5px 0 #a8976a,0 8px 6px rgba(60,40,5,.18),0 18px 26px rgba(60,40,5,.18),0 30px 40px rgba(60,40,5,.08);margin-bottom:6px}
 .tx-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:1px solid #e0d6bb;color:var(--ink)}
 .tx-team{display:flex;align-items:center;gap:10px;min-width:0}
 .tx-team.r{flex-direction:row-reverse;text-align:right}
