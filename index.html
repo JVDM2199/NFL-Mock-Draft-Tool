@@ -16,7 +16,7 @@
 <style>
 :root{--paper:#fffdf7;--fd:"Kanit","Arial Narrow",system-ui,sans-serif;--fb:"Inter",system-ui,sans-serif;--fp:"Press Start 2P",monospace;color-scheme:light;--bg:#f6f0dd;--card:#fff;--line:#e4dece;--ink:#1c2a21;--mute:#6c7468;--turf:#2a7a45;--turf2:#226a3b;--acc:#f6b91a;--bad:#d4452f;--good:#1f9a52;--lthr:#9a4f25;--chalk:#fffdf6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background-color:#ebdfc6;background-repeat:repeat-y;background-position:0 0;color:var(--ink);font:16px/1.45 var(--fb);overflow-x:clip}
+body{margin:0;background-color:#f2e9d4;background-repeat:repeat-y;background-position:0 0;color:var(--ink);font:16px/1.45 var(--fb);overflow-x:clip}
 h1,h2,h3,.cond{font-family:var(--fd);font-weight:800!important;letter-spacing:.01em;margin:0;text-transform:uppercase}
 .card .ln,.card .band,.bug #cTeam,.rounds .lbl,button.pri,.lobby h2,#sheetBar b,.grade,.pl .rk,.rr .rk,.bug .lg,.tm .lg,#ticker .tk b,.tm b,.offer h3,.dh h2,.tabs button{font-family:var(--fd)!important;font-weight:800!important;letter-spacing:0}
 .card .ln,.card .band,.rounds .lbl,button.pri,.tabs button,#sheetBar b,.bug #cTeam,.lobby h2{text-transform:uppercase}
@@ -1088,50 +1088,56 @@ renderSetup();
 // draft cards (My draft tab + report card): shrink long last names to fit
 new MutationObserver(()=>{if(window._dlnQ)return;window._dlnQ=requestAnimationFrame(()=>{window._dlnQ=0;document.querySelectorAll(".dln").forEach(e=>{if(e.offsetWidth&&e._fit!==e.textContent+innerWidth){e._fit=e.textContent+innerWidth;fitText(e,12)}})})}).observe(document.body,{childList:true,subtree:true});
 
-// page backdrop: a real-looking football field in beige tones, running down the page (redrawn to fit the screen width)
+// page backdrop: a football field in cream tones running down the page. About 30 yards fit on one screen;
+// the pattern runs 10 -> 50 -> 10 and repeats, so no end zone or goal line ever shows.
 (function(){
   let last="",url="";
   function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
   function draw(){
-    const W=document.documentElement.clientWidth;if(!W)return;
-    const yd=W<700?11:14,ez=10,H=(100+ez)*yd,dpr=Math.min(1.5,window.devicePixelRatio||1),key=W+"|"+dpr;if(key===last)return;last=key;
+    const W=document.documentElement.clientWidth,VH=window.innerHeight;if(!W)return;if(document.fonts&&!document.fonts.check("400 40px Ultra")&&!draw.force)return;
+    const yd=Math.max(22,Math.min(34,Math.round(VH/30))),span=80,H=span*yd,dpr=Math.min(1.5,window.devicePixelRatio||1),key=W+"|"+yd+"|"+dpr;if(key===last)return;last=key;
     const c=document.createElement("canvas");c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);
-    const R=rnd(20271),PAINT="rgba(250,244,230,.86)",PAINT2="rgba(250,244,230,.62)";
-    // base turf + mowing stripes (alternate 5-yard bands)
-    g.fillStyle="#ebdfc6";g.fillRect(0,0,W,H);
-    
-    // end zone: slightly deeper beige with faint diagonal hatching
-    g.fillStyle="rgba(150,115,60,.07)";g.fillRect(0,0,W,ez*yd);
-    // rough paper / cardboard texture: soft blotches, fine grain speckle and short fibers
-    for(let i=0;i<W*H/7000;i++){const x=R()*W,y=R()*H,r=30+R()*110,gr=g.createRadialGradient(x,y,0,x,y,r);const d=R()<.55;gr.addColorStop(0,d?"rgba(130,100,55,.045)":"rgba(255,251,240,.07)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    const R=rnd(20271),PAINT="rgba(255,253,246,.96)",SH="rgba(140,110,60,.13)";
+    g.fillStyle="#f2e9d4";g.fillRect(0,0,W,H);
+    // rough paper texture
+    for(let i=0;i<W*H/16000;i++){const x=R()*W,y=R()*H,r=30+R()*90,gr=g.createRadialGradient(x,y,0,x,y,r);const d=R()<.55;gr.addColorStop(0,d?"rgba(130,100,55,.008)":"rgba(255,252,244,.06)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
     const grain=(n,a)=>{for(let i=0;i<n;i++){const x=R()*W,y=R()*H,s=R()<.85?1:1.6;g.fillStyle=R()<.5?`rgba(110,80,40,${a*(0.5+R())})`:`rgba(255,252,244,${a*(0.6+R())})`;g.fillRect(x,y,s,s)}};
     const fibers=(n,a)=>{for(let i=0;i<n;i++){const x=R()*W,y=R()*H,l=3+R()*9,ang=R()*Math.PI,cv=(R()-.5)*3;
       g.strokeStyle=R()<.6?`rgba(120,90,45,${a*(0.5+R())})`:`rgba(255,250,240,${a*(0.6+R())})`;g.lineWidth=.6+R()*.5;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(ang)*l/2-cv*Math.sin(ang),y+Math.sin(ang)*l/2+cv*Math.cos(ang),x+Math.cos(ang)*l,y+Math.sin(ang)*l);g.stroke()}};
-    grain(Math.round(W*H/7),.09);fibers(Math.round(W*H/520),.12);
-    g.save();g.beginPath();g.rect(0,0,W,ez*yd);g.clip();g.strokeStyle="rgba(250,244,230,.3)";g.lineWidth=3;
-    for(let x=-ez*yd;x<W+ez*yd;x+=26){g.beginPath();g.moveTo(x,0);g.lineTo(x+ez*yd,ez*yd);g.stroke()}g.restore();
+    grain(Math.round(W*H/8),.075);fibers(Math.round(W*H/600),.1);
+    // paint helper: cream paint with a faint shadow edge so it reads on cream paper
+    const paint=(x,y,w,h)=>{g.fillStyle=SH;g.fillRect(x+.5,y+1,w,h);g.fillStyle=PAINT;g.fillRect(x,y,w,h)};
     const side=W<700?10:22;
-    g.fillStyle=PAINT;g.fillRect(side,0,4,H);g.fillRect(W-side-4,0,4,H);
-    for(let k=0;k<=100;k+=5){const y=(ez+k)*yd;g.fillStyle=PAINT;g.fillRect(side,y-1.5,W-2*side,k===0||k===100?5:3)}
-    const hx=[W*0.40,W*0.60],tick=W<700?6:10;
-    for(let k=1;k<100;k++){if(k%5===0)continue;const y=(ez+k)*yd;g.fillStyle=PAINT2;
-      g.fillRect(side+4,y-1,tick,2);g.fillRect(W-side-4-tick,y-1,tick,2);hx.forEach(x=>g.fillRect(x-tick/2,y-1,tick,2))}
-    // yard numbers in a Clarendon-style slab serif, tall like real field numerals, turned to face each sideline
-    const fs=W<700?46:76;g.font=`400 ${fs}px Ultra, Georgia, serif`;g.textAlign="center";g.textBaseline="middle";
-    const nx=[side+fs*0.62,W-side-fs*0.62];
-    for(let k=10;k<100;k+=10){const n=Math.min(k,100-k),y=(ez+k)*yd;
-      nx.forEach((x,si)=>{g.save();g.translate(x,y);g.rotate(si?-Math.PI/2:Math.PI/2);g.scale(1,1.1);g.fillStyle=PAINT;
-        const s=String(n),half=fs*0.44;g.fillText(s[0],-half,0);g.fillText(s[1],half,0);
-        if(n!==50){const toTop=k<50,dirX=(si?1:-1)*(toTop?1:-1);const ax=dirX*fs*1.16;g.beginPath();g.moveTo(ax-dirX*fs*0.2,-fs*0.15);g.lineTo(ax-dirX*fs*0.2,fs*0.15);g.lineTo(ax+dirX*fs*0.08,0);g.closePath();g.fill()}
+    paint(side,0,4,H);paint(W-side-4,0,4,H);
+    // yard line at field yard f (10..90) sits at y=(f-10)*yd; tile wraps at 90 back to 10
+    for(let f=10;f<90;f+=5){const y=(f-10)*yd;paint(side,y-1.5,W-2*side,3)}
+    const hx=[W*0.40,W*0.60],tick=W<700?7:11;
+    for(let f=10;f<90;f++){if(f%5===0)continue;const y=(f-10)*yd;g.fillStyle=SH;
+      [side+4,W-side-4-tick,...hx.map(x=>x-tick/2)].forEach(x=>{g.fillStyle=SH;g.fillRect(x+.5,y,tick,2);g.fillStyle=PAINT;g.fillRect(x,y-1,tick,2)})}
+    // yard numbers: digits on either side of the yard line, turned to face each sideline, arrow toward the nearer goal
+    const fs=Math.round(yd*2.6);g.font=`400 ${fs}px Ultra, Georgia, serif`;g.textAlign="center";g.textBaseline="middle";
+    const capH=fs*0.72,gap=yd*0.35;
+    const nx=[side+capH*0.5+(W<700?10:26),W-side-capH*0.5-(W<700?10:26)];
+    for(let f=10;f<90;f+=10){const n=Math.min(f,100-f),y=(f-10)*yd;const s=String(n);
+      const w0=g.measureText(s[0]).width,w1=g.measureText(s[1]).width;
+      nx.forEach((x,si)=>{g.save();g.translate(x,y);g.rotate(si?-Math.PI/2:Math.PI/2);
+        const p0=-(gap+w0/2),p1=gap+w1/2;
+        g.fillStyle=SH;g.fillText(s[0],p0+.8,1.4);g.fillText(s[1],p1+.8,1.4);
+        g.fillStyle=PAINT;g.fillText(s[0],p0,0);g.fillText(s[1],p1,0);
+        // arrow beside the digit nearer the goal line (not at the 50 or the wrap line)
+        if(n!==50&&f!==10){const towardTopGoal=f<50;const dir=(si?1:-1)*(towardTopGoal?1:-1);const edge=dir<0?p0-w0/2-gap*0.6:p1+w1/2+gap*0.6;const ah=capH*0.22,al=capH*0.32;
+          g.beginPath();g.moveTo(edge,-ah);g.lineTo(edge,ah);g.lineTo(edge+dir*al,0);g.closePath();g.fillStyle=SH;g.save();g.translate(.8,1.4);g.fill();g.restore();g.fillStyle=PAINT;g.fill()}
         g.restore()})}
-    // a light pass of grass over the paint so lines and numbers sit in the turf
-    grain(Math.round(W*H/40),.07);fibers(Math.round(W*H/2600),.1);
+    grain(Math.round(W*H/45),.06);fibers(Math.round(W*H/3000),.08);
     c.toBlob(b=>{if(!b)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
-      document.body.style.backgroundImage=`url(${url})`;document.body.style.backgroundSize=`${W}px ${H}px`},"image/png");
+      // start the page around the 20, heading toward midfield
+      document.body.style.backgroundImage=`url(${url})`;document.body.style.backgroundSize=`${W}px ${H}px`;document.body.style.backgroundPosition=`0 ${-8*yd}px`},"image/png");
   }
   let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(draw,150)});
   const go=()=>{last="";draw()};
-  (document.fonts?Promise.all([document.fonts.load('400 40px Ultra'),document.fonts.ready]):Promise.resolve()).then(go,go);draw();
+  if(document.fonts){document.fonts.load('400 40px Ultra').then(go,go);document.fonts.ready.then(go);document.fonts.addEventListener("loadingdone",go)}
+  // only draw once the number font is in (fallback after 2.5s so the field still appears)
+  const ok=()=>document.fonts&&document.fonts.check('400 40px Ultra');if(ok())go();else setTimeout(()=>{if(!last){draw.force=1;draw()}},2500);
 })();
 </script>
 </body>
