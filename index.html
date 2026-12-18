@@ -656,13 +656,18 @@ const drafted=t=>S.picks.filter(p=>p.owner===t&&p.pl).map(p=>PLAYERS[p.pl-1]);
 function cpuChoose(team,pickNo){
   const nd=needOf(team),have=drafted(team);const R=[0.05,0.13,0.25][cfg.rand];
   let best=null,bs=-1;
-  const pool=avail().sort((a,b)=>boardRank(a)-boardRank(b)).slice(0,18);
+  const sorted=avail().sort((a,b)=>boardRank(a)-boardRank(b)),pool=sorted.slice(0,18);
+  // QB-needy teams always have the best two QBs left on their radar, so they can reach a little
+  const qbNeed=nd.indexOf("QB"),hasQB=have.some(h=>h.pos==="QB");
+  if(qbNeed>=0&&!hasQB)sorted.filter(p=>p.pos==="QB").slice(0,2).forEach(q=>{if(!pool.includes(q))pool.push(q)});
   for(const p of pool){
     const br=boardRank(p);let s=100/(br+6);
     const np=posNeed(p.pos),i=nd.indexOf(np);
     if(i>=0)s*=1+0.42*(1-i/Math.max(nd.length,1));
     const dup=have.filter(h=>posNeed(h.pos)===np).length;s*=Math.pow(dup&&np!=="WR"&&np!=="CB"&&np!=="DL"&&np!=="EDGE"&&np!=="OT"?0.45:0.75,dup);
-    if(p.pos==="QB"){if(i<0)s*=pickNo<100?0.35:0.7;else if(have.some(h=>h.pos==="QB"))s*=0.3;else s*=1.15}
+    if(p.pos==="QB"){if(i<0)s*=pickNo<100?0.35:0.7;else if(hasQB)s*=0.3;
+      // teams reach for a QB they need: strongest when QB is the top need, early in the draft
+      else s*=(i===0?1.38:i===1?1.28:i===2?1.16:1.07)*(pickNo<=100?1:0.88)}
     if((p.pos==="RB"||p.pos==="TE")&&pickNo<=32)s*=0.88;
     if(br>pickNo+60)s*=0.6;
     s*=Math.exp((Math.random()*2-1)*R*3);
