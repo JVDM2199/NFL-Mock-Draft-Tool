@@ -200,14 +200,18 @@ body.inroom header button{min-height:36px;font-size:14px}
 .tw .card.empty{background:#fbf7ea!important}
 .tw .card.empty .band{opacity:.9}
 .tw.now{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 5px rgba(246,185,26,.7)) drop-shadow(0 6px 8px rgba(60,40,5,.16))}
+.tw{animation:lift var(--wv,7.5s) cubic-bezier(.45,.05,.55,.95) var(--dl,0s) infinite}
+@keyframes lift{0%,100%{translate:0 0}3%{translate:0 -6px}7%{translate:0 0}}
+.card .gl{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.18) 38%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.18) 62%,transparent 80%);transform:translateX(-130%);animation:gleam var(--wv,7.5s) linear var(--dl,0s) infinite}
+@keyframes gleam{0%{transform:translateX(-130%)}6%{transform:translateX(130%)}100%{transform:translateX(130%)}}
 .tw.now .card::before,.tw.fresh .card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;will-change:transform}
-.tw.now .card::before{background:linear-gradient(100deg,transparent 15%,rgba(255,232,150,.35) 35%,rgba(255,246,210,.9) 50%,rgba(255,232,150,.35) 65%,transparent 85%);animation:wave 2.8s cubic-bezier(.45,.05,.55,.95) infinite}
+.tw.now .card::before{background:linear-gradient(100deg,transparent 15%,rgba(255,232,150,.35) 35%,rgba(255,246,210,.9) 50%,rgba(255,232,150,.35) 65%,transparent 85%);animation:waveOnce 1.8s cubic-bezier(.45,.05,.55,.95) .3s 1 both}
 .tw.fresh .card::before{background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.85) 50%,transparent 75%);animation:waveOnce 1.4s cubic-bezier(.35,.1,.25,1) 1 both}
 .tw.now .card{background:#fff8de!important}
 .tw .card.mine{box-shadow:inset 0 -9px 0 var(--acc)!important;background:#ffefbf!important}
 .tw .card.empty.mine{background:#fff3cf!important}
 .tw:nth-child(4n+1){rotate:-.4deg}.tw:nth-child(4n+3){rotate:.35deg}
-.tw.fresh{animation:pop .9s ease-out}
+.tw.fresh{animation:pop .9s ease-out,lift var(--wv,7.5s) cubic-bezier(.45,.05,.55,.95) var(--dl,0s) infinite}
 
 .rounds .dens{margin-left:auto}
 .card .band{display:flex;align-items:center;gap:6px;margin:-8px -10px 6px;padding:4px 8px;background:var(--tc);border-bottom:3px solid var(--t2);color:#fff;font:700 15px/1.1 var(--fb)}
@@ -359,10 +363,20 @@ body.inroom header button{min-height:36px;font-size:14px}
 .pill{font:700 12px var(--fb);padding:2px 9px;border-radius:99px;background:#efeadb;color:var(--ink);white-space:nowrap}
 .pill.up{background:#dcf1e3;color:#15703a}.pill.dn{background:#fbe2dc;color:#a3311e}.pill.tr{background:#fff0bd;color:#6b5000}.pill.nd{background:var(--acc);color:#2a1d00}.pill.pts{background:#e6eef7;color:#24476e}
 .tcards{display:grid;gap:26px}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px 14px}
+.slip.dcard{display:block;padding:0 0 16px;background:#fff3d2;border-radius:4px 4px 0 0;box-shadow:inset 0 -11px 0 var(--acc);overflow:hidden}
+.dband{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;background:var(--tc);border-bottom:3px solid var(--t2);color:#fff;font:800 13px var(--fd);text-transform:uppercase;letter-spacing:.03em}
+.dbody{padding:8px 12px 4px}
+.dfn{font-size:14px;line-height:1.1}
+.dln{font:800 26px/1.05 var(--fd);text-transform:uppercase;margin-bottom:4px;overflow-wrap:anywhere}
+.dsub{font-size:12.5px;color:var(--mute);line-height:1.35}
+.dsub b{color:var(--ink)}
+.dtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.dcw:nth-child(3n+1){transform:rotate(-.5deg)}.dcw:nth-child(3n+3){transform:rotate(.4deg)}
 #results .bar{position:static;border-top:0;margin-top:0}
 @media(max-width:600px){
  .thead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
- .thead .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+ .thead .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .stat{min-width:0;padding:5px 4px}.stat b{font-size:19px}
  .gbox{grid-column:3;grid-row:1;padding:4px 12px 6px}.gbox .grade{font-size:40px}
  .strip{grid-template-columns:52px minmax(0,1fr);row-gap:6px}
@@ -722,34 +736,45 @@ function renderPlayers(){
   $("roll").innerHTML=L.slice(0,sheet==="peek"?40:120).map(p=>{const need=nd.includes(posNeed(p.pos))&&me;return`<div class="rr" style="--pc:${PC[p.pos]}"><div class="rk">${p.c}</div><div><div class="nm">${esc(p.n)}${need?'<span class="nd">Need</span>':""}</div><div class="sb"><span class="pt">${p.pos}</span>${esc(p.sch)}</div><div class="sb bio">${esc(bio(p))}</div></div>${me?`<button class="pri" data-draft="${p.id}">Draft</button>`:""}</div>`}).join("")||'<p class="mute small" style="padding:0 12px">No players match.</p>';
   $("plist").innerHTML=L.slice(0,80).map(p=>`<div class="pl"><div class="rk">${p.c}</div><div><b>${esc(p.n)}</b><div class="meta"><span class="tag ${nd.includes(posNeed(p.pos))?"need":""}" >${p.pos}</span>${esc(p.sch)}</div><div class="src">${src(p)}</div></div>${me?`<button class="pri" data-draft="${p.id}">Draft</button>`:""}</div>`).join("")||'<p class="mute">No players match.</p>';
 }
+// update only cards that changed so the rolling wave never restarts
+const WAVE=7.5,STEP=0.12;
+function waveDelay(i){return(i*STEP-(performance.now()/1000)%WAVE).toFixed(3)+"s"}
+function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;n.style.setProperty("--dl",waveDelay(+n.style.getPropertyValue("--i")||0));return n}
+function patchGrid(g,html,r){
+  const kids=g.children;
+  if(g._r!==r||kids.length!==html.length||g._w!==innerWidth<1000){g.replaceChildren(...html.map(mk));g._r=r;g._w=innerWidth<1000;return}
+  html.forEach((h,k)=>{if(kids[k]._h!==h)g.replaceChild(mk(h),kids[k])});
+}
 function renderBoard(){
   const curR=curPick()?curPick().r:1,maxR=S.picks[S.picks.length-1].r;
   const r=viewRound||curR;
   $("rounds").innerHTML=`<span class="lbl">Round ${r}</span>`+Array.from({length:maxR},(_,i)=>`<button data-r="${i+1}" aria-pressed="${r===i+1}">R${i+1}</button>`).join("")+(viewRound&&viewRound!==curR?`<button data-r="0">Live</button>`:"");
   $("bgrid").classList.toggle("cmp",innerWidth<1000);
-  $("bgrid").innerHTML=S.picks.map((p,i)=>{
-    if(p.r!==r)return"";
+  let ix=-1;
+  const html=S.picks.map((p,i)=>{
+    if(p.r!==r)return"";ix++;const W=` style="--i:${ix}"`;
     const pl=p.pl&&PLAYERS[p.pl-1];const tc=T[p.owner][2];const via=p.orig!==p.owner?` via ${p.orig}`:"";
     const hd=`<div class="band"><span class="no">${p.r}.${String(p.n-(p.r-1)*32).padStart(2,"0")}</span><span class="nk ${T[p.owner][1].length>9?"sm":""}">${esc(T[p.owner][1])}</span></div>`;
     const no=`${p.r}.${String(p.n-(p.r-1)*32).padStart(2,"0")}`;
     if(pl){const sp=pl.n.split(" "),fn=sp.shift(),ln=sp.join(" ");const d=p.n-pl.c;const lc=ln.length>9?"l3":ln.length>7?"l2":"";
-      return`<div class="tw t${p.n%3} ${p.n>lastSeen&&i===S.cur-1?"fresh":""}"><div class="card ${isUser(p.owner)?"mine":""}" style="--pc:${PC[pl.pos]};--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="fn"><span>${esc(fn)}</span></div><div class="ln ${lc}">${esc(ln)}</div><div class="ps"><span><b>${pl.pos}</b><span class="sch"> ${esc(pl.sch)}</span>${d>=8?` <span class="dv up">+${d}</span>`:d<=-12?` <span class="dv dn">${d}</span>`:""}</span><span class="pn">${no}</span></div></div></div>`}
+      return`<div class="tw t${p.n%3} ${p.n>lastSeen&&i===S.cur-1?"fresh":""}"${W}><div class="card ${isUser(p.owner)?"mine":""}" style="--pc:${PC[pl.pos]};--tc:${tc};--t2:${T2[p.owner]}"><i class="gl"></i>${hd}<div class="fn"><span>${esc(fn)}</span></div><div class="ln ${lc}">${esc(ln)}</div><div class="ps"><span><b>${pl.pos}</b><span class="sch"> ${esc(pl.sch)}</span>${d>=8?` <span class="dv up">+${d}</span>`:d<=-12?` <span class="dv dn">${d}</span>`:""}</span><span class="pn">${no}</span></div></div></div>`}
     const now=i===S.cur&&S.started;
-    return`<div class="tw t${p.n%3} ${now?"now":""}"><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).join("");
+    return`<div class="tw t${p.n%3} ${now?"now":""}"${W}><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}"><i class="gl"></i>${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).filter(Boolean);
+  patchGrid($("bgrid"),html,r);
   requestAnimationFrame(()=>document.querySelectorAll("#bgrid .ln, #bgrid .band .nk").forEach(e=>{const ck=(innerWidth<1000?"c":"l")+e.textContent;if(fitCache.has(ck)){const v=fitCache.get(ck);if(v)e.style.fontSize=v;return}const done=()=>fitCache.set(ck,e.style.fontSize||"");let s=parseFloat(getComputedStyle(e).fontSize),g=0;while(e.scrollWidth>e.clientWidth+1&&s>8&&g++<12){s-=0.5;e.style.fontSize=s+"px"};done()}));
   $("legend").innerHTML='<span>Green or red number on a card = value or reach vs. consensus rank</span>';
   if(S.cur>lastSeen)lastSeen=S.picks[S.cur-1]?S.picks[S.cur-1].n:0;
   if(tab==="board"&&!viewRound){const now=$("bgrid").querySelector(".now");if(now&&window.innerWidth<1000){const r=now.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-(sheet==="min"?60:$("tab-players").offsetHeight))now.scrollIntoView({block:"center",behavior:"smooth"})}}
 }
 function slotLbl(p){return p.fut?`<span>2028</span><b>R${p.r}</b>`:`<span>Rd ${p.r}</span><b>${p.n}</b>`}
-function pickStrip(p,t,opt={}){
-  const pl=p.pl&&PLAYERS[p.pl-1];const tc=T[t][2];const tags=[];
+function pickStrip(p,t){
+  const pl=PLAYERS[p.pl-1];const tags=[];
+  const pg=gradeOf(pickScore(p,t));tags.push(`<span class="pill ${/^A/.test(pg)?"up":/^[DF]|C-/.test(pg)?"dn":""}" style="font-weight:800">Grade ${pg}</span>`);
   if(p.orig!==t)tags.push(`<span class="pill tr">From ${esc(T[p.orig][1])}</span>`);
-  if(pl){const d=p.n-pl.c;const pg=gradeOf(pickScore(p,t));tags.unshift(`<span class="pill ${/^A/.test(pg)?"up":/^[DF]|C-/.test(pg)?"dn":""}" style="font-weight:800">Grade ${pg}</span>`);tags.push(d>=8?`<span class="pill up">Value +${d}</span>`:d<=-12?`<span class="pill dn">Reach ${d}</span>`:`<span class="pill">Fair value</span>`);
-    if(needOf(t).includes(posNeed(pl.pos)))tags.push('<span class="pill nd">Need</span>');
-    return`<div class="strip" style="--tc:${tc}"><div class="no">${slotLbl(p)}</div><div><div class="nm">${esc(pl.n)}</div><div class="sub">${pl.pos} · ${esc(pl.sch)} · ${esc(bio(pl))} · Consensus #${pl.c}</div></div><div class="tags">${tags.join("")}</div></div>`}
-  const now=S.picks[S.cur]===p;
-  return`<div class="strip todo ${now?"now":""}" style="--tc:${tc}"><div class="no">${slotLbl(p)}</div><div><div class="nm">${now?"On the clock":"Pick to come"}</div><div class="sub">Round ${p.r}, pick ${p.n} overall</div></div><div class="tags">${tags.join("")}</div></div>`;
+  const d=p.n-pl.c;if(d>=8)tags.push(`<span class="pill up">Value +${d}</span>`);else if(d<=-12)tags.push(`<span class="pill dn">Reach ${d}</span>`);
+  if(needOf(t).includes(posNeed(pl.pos)))tags.push('<span class="pill nd">Need</span>');
+  const sp=pl.n.split(" "),fn=sp.shift();
+  return`<div class="sw s${p.n%3} dcw"><div class="slip dcard" style="--tc:${T[t][2]};--t2:${T2[t]}"><div class="dband"><span>Rd ${p.r} · Pick ${p.n}</span><span>${esc(T[t][1])}</span></div><div class="dbody"><div class="dfn">${esc(fn)}</div><div class="dln">${esc(sp.join(" "))}</div><div class="dsub"><b>${pl.pos}</b> · ${esc(pl.sch)}</div><div class="dsub">${esc(bio(pl))} · Consensus #${pl.c}</div><div class="dtags">${tags.join("")}</div></div></div></div>`;
 }
 function assetStrip(p,sub){
   const pl=!p.fut&&p.pl&&PLAYERS[p.pl-1];
@@ -778,7 +803,7 @@ function renderMine(){
   $("tab-mine").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="small mute">${S.cur} of ${S.picks.length} picks made</span><button id="exitBtn">New draft</button></div>`+[...S.user].map(t=>{
     const made=S.picks.filter(p=>p.owner===t&&p.pl);
     return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(needOf(t).join(", "))}</div></div></div>
-      <div class="sec2">Draft picks<small>${made.length} ${made.length===1?"player":"players"}</small></div><div class="strips">${made.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made yet. Your players will show up here as you draft them.</div>'}</div>
+      <div class="sec2">Draft picks<small>${made.length} ${made.length===1?"player":"players"}</small></div><div class="dcards">${made.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made yet. Your players will show up here as you draft them.</div>'}</div>
     </section>`}).join("");
 }
 function renderLog(){
@@ -904,7 +929,7 @@ function finish(){
     return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(nd.join(", "))}</div></div>
       <div class="stats"><div class="stat"><b>${mine.length}</b><span>Picks</span></div><div class="stat"><b>${mine.length?gradeOf(G.pickPart):"–"}</b><span>Pick grade</span></div><div class="stat"><b>${steals}</b><span>Value picks</span></div><div class="stat"><b>${ts.lines.length}</b><span>Trades</span></div>${ts.lines.length?`<div class="stat"><b class="${ts.tv>=0?"up":"dn"}">${ts.tv>=0?"+":""}${ts.tv}</b><span>Trade pts</span></div><div class="stat"><b class="${G.tradePart>=0?"up":"dn"}">${G.tradePart>=0?"+":""}${G.tradePart.toFixed(1)}</b><span>Trade boost</span></div>`:""}</div>
       <div class="gbox"><div class="grade">${gr}</div><span>Draft grade</span></div></div>
-      <div class="sec2">Draft picks<small>${mine.length} players</small></div><div class="strips">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made.</div>'}</div>
+      <div class="sec2">Draft picks<small>${mine.length} players</small></div><div class="dcards">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made.</div>'}</div>
       ${ts.extra.length?`<div class="sec2">Added in trades<small>Picks you still hold</small></div><div class="strips">${ts.extra.map(p=>assetStrip(p,p.fut?`From ${esc(T[p.orig][1])} · next year`:`From ${esc(T[p.orig][1])} · round not drafted`)).join("")}</div>`:""}
       ${ts.lines.length?`<div class="sec2">Trades<small>Net ${ts.tv>=0?"+":""}${ts.tv} pts</small></div><div class="tcards">${S.trades.filter(x=>x.a===t||x.b===t).map(x=>tradeCard(x,t)).join("")}</div>`:""}
     </section>`}).join("");
