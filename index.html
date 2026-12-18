@@ -200,18 +200,13 @@ body.inroom header button{min-height:36px;font-size:14px}
 .tw .card.empty{background:#fbf7ea!important}
 .tw .card.empty .band{opacity:.9}
 .tw.now{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 5px rgba(246,185,26,.7)) drop-shadow(0 6px 8px rgba(60,40,5,.16))}
-.tw{animation:lift var(--wv,7.5s) cubic-bezier(.45,.05,.55,.95) var(--dl,0s) infinite}
-@keyframes lift{0%,100%{translate:0 0}3%{translate:0 -6px}7%{translate:0 0}}
-.card .gl{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.18) 38%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.18) 62%,transparent 80%);transform:translateX(-130%);animation:gleam var(--wv,7.5s) linear var(--dl,0s) infinite}
-@keyframes gleam{0%{transform:translateX(-130%)}6%{transform:translateX(130%)}100%{transform:translateX(130%)}}
-.tw.now .card::before,.tw.fresh .card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;will-change:transform}
-.tw.now .card::before{background:linear-gradient(100deg,transparent 15%,rgba(255,232,150,.35) 35%,rgba(255,246,210,.9) 50%,rgba(255,232,150,.35) 65%,transparent 85%);animation:waveOnce 1.8s cubic-bezier(.45,.05,.55,.95) .3s 1 both}
-.tw.fresh .card::before{background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.85) 50%,transparent 75%);animation:waveOnce 1.4s cubic-bezier(.35,.1,.25,1) 1 both}
+.card .gl{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.2) 38%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.2) 62%,transparent 80%);transform:translateX(-130%)}
+.tw{will-change:transform}
 .tw.now .card{background:#fff8de!important}
 .tw .card.mine{box-shadow:inset 0 -9px 0 var(--acc)!important;background:#ffefbf!important}
 .tw .card.empty.mine{background:#fff3cf!important}
 .tw:nth-child(4n+1){rotate:-.4deg}.tw:nth-child(4n+3){rotate:.35deg}
-.tw.fresh{animation:pop .9s ease-out,lift var(--wv,7.5s) cubic-bezier(.45,.05,.55,.95) var(--dl,0s) infinite}
+
 
 .rounds .dens{margin-left:auto}
 .card .band{display:flex;align-items:center;gap:6px;margin:-8px -10px 6px;padding:4px 8px;background:var(--tc);border-bottom:3px solid var(--t2);color:#fff;font:700 15px/1.1 var(--fb)}
@@ -555,7 +550,7 @@ function start(){
   const future=[];Object.keys(T).forEach(t=>{for(let r=1;r<=3;r++)future.push({id:`F${t}${r}`,fut:true,r,owner:t,orig:t})});
   S={picks:picks.filter(p=>p.r<=cfg.rounds),extra:picks.filter(p=>p.r>cfg.rounds),future,cur:0,started:false,taken:new Set(),trades:[],user:new Set(cfg.teams),declined:new Set()};
   $("setup").classList.add("hide");$("results").classList.add("hide");$("room").classList.remove("hide");$("homeBtn").classList.remove("hide");
-  paused=false;pauseIcon();document.body.classList.add("inroom");posFilter="All";viewRound=0;lastSeen=0;$("ticker").innerHTML="";setTab("board");setSheet("min");tick();window.scrollTo(0,0);
+  paused=false;pauseIcon();document.body.classList.add("inroom");posFilter="All";viewRound=0;lastSeen=0;$("ticker").innerHTML="";animN=0;setTab("board");setSheet("min");tick();window.scrollTo(0,0);
 }
 $("goBtn").onclick=()=>{S.started=true;if(sheet==="min")setSheet(lastOpen.s,lastOpen.h);tick()};
 $("lobbyTrade").onclick=()=>openTrade();
@@ -737,9 +732,17 @@ function renderPlayers(){
   $("plist").innerHTML=L.slice(0,80).map(p=>`<div class="pl"><div class="rk">${p.c}</div><div><b>${esc(p.n)}</b><div class="meta"><span class="tag ${nd.includes(posNeed(p.pos))?"need":""}" >${p.pos}</span>${esc(p.sch)}</div><div class="src">${src(p)}</div></div>${me?`<button class="pri" data-draft="${p.id}">Draft</button>`:""}</div>`).join("")||'<p class="mute">No players match.</p>';
 }
 // update only cards that changed so the rolling wave never restarts
-const WAVE=7.5,STEP=0.12;
-function waveDelay(i){return(i*STEP-(performance.now()/1000)%WAVE).toFixed(3)+"s"}
-function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;n.style.setProperty("--dl",waveDelay(+n.style.getPropertyValue("--i")||0));return n}
+function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;return n}
+// one wave per pick: the picked card lifts and gleams, then the motion rolls into the next card on the clock
+let animN=0;
+function animatePick(el,next){
+  const d=[900,440,0,0][cfg.speed];if(!d||paused||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const ease="cubic-bezier(.45,.05,.55,.95)";
+  const lift=(e,h,delay)=>e.animate([{transform:"translateY(0)"},{transform:`translateY(-${h}px)`,offset:.4},{transform:"translateY(0)"}],{duration:d,delay,easing:ease});
+  const gleam=(e,delay,dur)=>{const g=e.querySelector(".gl");if(g)g.animate([{transform:"translateX(-130%)"},{transform:"translateX(130%)"}],{duration:dur,delay,easing:"ease-in-out"})};
+  lift(el,9,0);gleam(el,d*.08,d*.6);
+  if(next){lift(next,5,d*.4);gleam(next,d*.45,d*.5)}
+}
 function patchGrid(g,html,r){
   const kids=g.children;
   if(g._r!==r||kids.length!==html.length||g._w!==innerWidth<1000){g.replaceChildren(...html.map(mk));g._r=r;g._w=innerWidth<1000;return}
@@ -761,6 +764,7 @@ function renderBoard(){
     const now=i===S.cur&&S.started;
     return`<div class="tw t${p.n%3} ${now?"now":""}"${W}><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}"><i class="gl"></i>${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).filter(Boolean);
   patchGrid($("bgrid"),html,r);
+  {const lp=S.picks[S.cur-1];if(lp&&lp.pl&&lp.n!==animN){animN=lp.n;if(lp.r===r&&S.started){const g=$("bgrid").children;const k=(lp.n-1)%32;const nx=curPick()&&curPick().r===r?g[k+1]:null;if(g[k])animatePick(g[k],nx)}}}
   requestAnimationFrame(()=>document.querySelectorAll("#bgrid .ln, #bgrid .band .nk").forEach(e=>{const ck=(innerWidth<1000?"c":"l")+e.textContent;if(fitCache.has(ck)){const v=fitCache.get(ck);if(v)e.style.fontSize=v;return}const done=()=>fitCache.set(ck,e.style.fontSize||"");let s=parseFloat(getComputedStyle(e).fontSize),g=0;while(e.scrollWidth>e.clientWidth+1&&s>8&&g++<12){s-=0.5;e.style.fontSize=s+"px"};done()}));
   $("legend").innerHTML='<span>Green or red number on a card = value or reach vs. consensus rank</span>';
   if(S.cur>lastSeen)lastSeen=S.picks[S.cur-1]?S.picks[S.cur-1].n:0;
