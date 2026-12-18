@@ -200,8 +200,8 @@ body.inroom header button{min-height:36px;font-size:14px}
 .tw .card.empty{background:#fbf7ea!important}
 .tw .card.empty .band{opacity:.9}
 .tw.now{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 5px rgba(246,185,26,.7)) drop-shadow(0 6px 8px rgba(60,40,5,.16))}
-.card .gl{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.2) 38%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.2) 62%,transparent 80%);transform:translateX(-130%)}
-.tw{will-change:transform}
+.tw{position:relative;will-change:transform}
+.tw .gl{position:absolute;inset:0 -6px 7px;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.12) 62%,transparent 78%);opacity:0;transform:translateX(-60%)}
 .tw.now .card{background:#fff8de!important}
 .tw .card.mine{box-shadow:inset 0 -9px 0 var(--acc)!important;background:#ffefbf!important}
 .tw .card.empty.mine{background:#fff3cf!important}
@@ -732,21 +732,25 @@ function renderPlayers(){
   $("plist").innerHTML=L.slice(0,80).map(p=>`<div class="pl"><div class="rk">${p.c}</div><div><b>${esc(p.n)}</b><div class="meta"><span class="tag ${nd.includes(posNeed(p.pos))?"need":""}" >${p.pos}</span>${esc(p.sch)}</div><div class="src">${src(p)}</div></div>${me?`<button class="pri" data-draft="${p.id}">Draft</button>`:""}</div>`).join("")||'<p class="mute">No players match.</p>';
 }
 // update only cards that changed so the rolling wave never restarts
-function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;return n}
-// one wave per pick: the picked card lifts and gleams, then the motion rolls into the next card on the clock
+function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;const gl=document.createElement("i");gl.className="gl";n.appendChild(gl);return n}
+// draft wave: each pick rolls a crowd-style wave through the last few cards into the pick and on to the next team.
+// cards still mid-wave are left alone, so back-to-back picks merge into one crest that travels with the draft.
 let animN=0;
-function animatePick(el,next){
-  const d=[900,440,0,0][cfg.speed];if(!d||paused||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const ease="cubic-bezier(.45,.05,.55,.95)";
-  const lift=(e,h,delay)=>e.animate([{transform:"translateY(0)"},{transform:`translateY(-${h}px)`,offset:.4},{transform:"translateY(0)"}],{duration:d,delay,easing:ease});
-  const gleam=(e,delay,dur)=>{const g=e.querySelector(".gl");if(g)g.animate([{transform:"translateX(-130%)"},{transform:"translateX(130%)"}],{duration:dur,delay,easing:"ease-in-out"})};
-  lift(el,9,0);gleam(el,d*.08,d*.6);
-  if(next){lift(next,5,d*.4);gleam(next,d*.45,d*.5)}
+const WV=[{step:150,lift:780,gl:640,back:4,h:7},{step:115,lift:600,gl:500,back:4,h:7},{step:60,lift:340,gl:300,back:2,h:5}];
+function waveFrom(g,k){
+  const c=WV[cfg.speed];if(!c||paused||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const ease="cubic-bezier(.37,0,.63,1)";const start=Math.max(0,k-c.back),end=Math.min(g.children.length-1,k+1);
+  for(let i=start,n=0;i<=end;i++,n++){
+    const el=g.children[i];if(!el||el._waving)continue;
+    const peak=i===k?c.h+2:i===k+1?c.h-1:c.h;const delay=n*c.step;el._waving=true;
+    el.animate([{transform:"translateY(0)"},{transform:`translateY(-${peak}px)`,offset:.45},{transform:"translateY(0)"}],{duration:c.lift,delay,easing:ease}).onfinish=()=>{el._waving=false};
+    const gl=el.querySelector(".gl");if(gl)gl.animate([{transform:"translateX(-60%)",opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.75},{transform:"translateX(60%)",opacity:0}],{duration:c.gl,delay:delay+c.lift*.1,easing:"linear"});
+  }
 }
 function patchGrid(g,html,r){
   const kids=g.children;
   if(g._r!==r||kids.length!==html.length||g._w!==innerWidth<1000){g.replaceChildren(...html.map(mk));g._r=r;g._w=innerWidth<1000;return}
-  html.forEach((h,k)=>{if(kids[k]._h!==h)g.replaceChild(mk(h),kids[k])});
+  html.forEach((h,k)=>{const o=kids[k];if(o._h===h)return;const n=mk(h);o.className=n.className;o.setAttribute("style",n.getAttribute("style")||"");o.querySelector(".card").replaceWith(n.querySelector(".card"));o._h=h});
 }
 function renderBoard(){
   const curR=curPick()?curPick().r:1,maxR=S.picks[S.picks.length-1].r;
@@ -760,11 +764,11 @@ function renderBoard(){
     const hd=`<div class="band"><span class="no">${p.r}.${String(p.n-(p.r-1)*32).padStart(2,"0")}</span><span class="nk ${T[p.owner][1].length>9?"sm":""}">${esc(T[p.owner][1])}</span></div>`;
     const no=`${p.r}.${String(p.n-(p.r-1)*32).padStart(2,"0")}`;
     if(pl){const sp=pl.n.split(" "),fn=sp.shift(),ln=sp.join(" ");const d=p.n-pl.c;const lc=ln.length>9?"l3":ln.length>7?"l2":"";
-      return`<div class="tw t${p.n%3} ${p.n>lastSeen&&i===S.cur-1?"fresh":""}"${W}><div class="card ${isUser(p.owner)?"mine":""}" style="--pc:${PC[pl.pos]};--tc:${tc};--t2:${T2[p.owner]}"><i class="gl"></i>${hd}<div class="fn"><span>${esc(fn)}</span></div><div class="ln ${lc}">${esc(ln)}</div><div class="ps"><span><b>${pl.pos}</b><span class="sch"> ${esc(pl.sch)}</span>${d>=8?` <span class="dv up">+${d}</span>`:d<=-12?` <span class="dv dn">${d}</span>`:""}</span><span class="pn">${no}</span></div></div></div>`}
+      return`<div class="tw t${p.n%3} ${p.n>lastSeen&&i===S.cur-1?"fresh":""}"${W}><div class="card ${isUser(p.owner)?"mine":""}" style="--pc:${PC[pl.pos]};--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="fn"><span>${esc(fn)}</span></div><div class="ln ${lc}">${esc(ln)}</div><div class="ps"><span><b>${pl.pos}</b><span class="sch"> ${esc(pl.sch)}</span>${d>=8?` <span class="dv up">+${d}</span>`:d<=-12?` <span class="dv dn">${d}</span>`:""}</span><span class="pn">${no}</span></div></div></div>`}
     const now=i===S.cur&&S.started;
-    return`<div class="tw t${p.n%3} ${now?"now":""}"${W}><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}"><i class="gl"></i>${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).filter(Boolean);
+    return`<div class="tw t${p.n%3} ${now?"now":""}"${W}><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).filter(Boolean);
   patchGrid($("bgrid"),html,r);
-  {const lp=S.picks[S.cur-1];if(lp&&lp.pl&&lp.n!==animN){animN=lp.n;if(lp.r===r&&S.started){const g=$("bgrid").children;const k=(lp.n-1)%32;const nx=curPick()&&curPick().r===r?g[k+1]:null;if(g[k])animatePick(g[k],nx)}}}
+  {const lp=S.picks[S.cur-1];if(lp&&lp.pl&&lp.n!==animN){animN=lp.n;if(lp.r===r&&S.started){const g=$("bgrid").children;const k=(lp.n-1)%32;const nx=curPick()&&curPick().r===r?g[k+1]:null;if(g[k])waveFrom($("bgrid"),k)}}}
   requestAnimationFrame(()=>document.querySelectorAll("#bgrid .ln, #bgrid .band .nk").forEach(e=>{const ck=(innerWidth<1000?"c":"l")+e.textContent;if(fitCache.has(ck)){const v=fitCache.get(ck);if(v)e.style.fontSize=v;return}const done=()=>fitCache.set(ck,e.style.fontSize||"");let s=parseFloat(getComputedStyle(e).fontSize),g=0;while(e.scrollWidth>e.clientWidth+1&&s>8&&g++<12){s-=0.5;e.style.fontSize=s+"px"};done()}));
   $("legend").innerHTML='<span>Green or red number on a card = value or reach vs. consensus rank</span>';
   if(S.cur>lastSeen)lastSeen=S.picks[S.cur-1]?S.picks[S.cur-1].n:0;
