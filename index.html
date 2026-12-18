@@ -323,7 +323,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 <style>
 #results h2{font-size:30px;margin-bottom:10px}
 .msec{margin:6px 0 26px}
-.thead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:12px;padding:12px 14px}
+.thead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:12px;padding:12px 14px}
 .thead .lg{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 15px var(--fd);background:var(--tc);flex:none}
 .thead h3{font-size:26px;line-height:1}
 .thead .meta{font-size:14px;color:var(--mute);margin-top:3px}
@@ -339,18 +339,24 @@ body.inroom header button{min-height:36px;font-size:14px}
 .sec2 small{font:600 13px var(--fb);text-transform:none;letter-spacing:0;color:var(--mute)}
 .strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
 .strip{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--tc,var(--turf));border-radius:10px;padding:9px 12px;box-shadow:0 1px 2px rgba(60,40,10,.08);min-height:64px}
-.strip .no{text-align:center;font:700 12px var(--fb);color:var(--mute);line-height:1.1;border-right:1px dashed var(--line);padding-right:10px}
+.strip .no{text-align:center;font:700 12px var(--fb);color:var(--mute);line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
 .strip .no b{display:block;font:800 24px/1.05 var(--fd);color:var(--ink)}
 .strip .nm{font:800 19px/1.1 var(--fd);text-transform:uppercase;overflow-wrap:anywhere}
 .strip .sub{font-size:13px;color:var(--mute);line-height:1.35}
 .strip .tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:190px}
+.strip:not(.asset){grid-template-columns:62px minmax(0,1fr);row-gap:6px}
+.strip:not(.asset) .tags{grid-column:2;justify-content:flex-start;max-width:none}
 .strip.todo{background:transparent;border-style:dashed;box-shadow:none}
 .strip.todo .nm{color:var(--mute)}
 .strip.now{border-color:var(--acc);background:#fff8de}
 .pill{font:700 12px var(--fb);padding:2px 9px;border-radius:99px;background:#efeadb;color:var(--ink);white-space:nowrap}
 .pill.up{background:#dcf1e3;color:#15703a}.pill.dn{background:#fbe2dc;color:#a3311e}.pill.tr{background:#fff0bd;color:#6b5000}.pill.nd{background:var(--acc);color:#2a1d00}.pill.pts{background:#e6eef7;color:#24476e}
-.tcards{display:grid;gap:12px}
-.tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tcards{display:grid;gap:18px}
+.tcw{filter:drop-shadow(0 1.5px 1px rgba(70,50,10,.28)) drop-shadow(0 0 .5px rgba(70,50,10,.35))}
+.tcard{background:var(--paper);border-radius:3px;padding:12px 14px 22px;-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V5.1L100.0 5.1 L97.6 8.9 L95.4 5.6 L92.9 3.0 L90.6 6.5 L87.7 2.3 L85.8 2.2 L82.9 7.0 L81.5 9.4 L78.3 6.7 L75.8 2.8 L74.4 5.7 L72.9 3.0 L71.1 1.7 L68.8 5.0 L65.9 5.7 L63.4 5.5 L60.8 5.2 L58.9 9.5 L55.7 8.2 L53.0 4.0 L51.2 3.8 L49.7 7.6 L47.5 8.3 L45.4 9.2 L42.5 1.5 L40.7 8.8 L38.5 9.3 L36.4 2.1 L33.8 7.7 L32.0 2.2 L30.0 9.2 L27.2 2.4 L25.3 2.3 L23.8 7.9 L22.1 6.0 L19.9 3.0 L17.2 2.5 L14.6 2.4 L12.5 3.2 L10.6 9.3 L7.7 3.9 L4.8 3.2 L2.6 8.3 L0.1 2.3 L0 5Z'/%3E%3C/svg%3E") bottom/100% 12px no-repeat;mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V5.1L100.0 5.1 L97.6 8.9 L95.4 5.6 L92.9 3.0 L90.6 6.5 L87.7 2.3 L85.8 2.2 L82.9 7.0 L81.5 9.4 L78.3 6.7 L75.8 2.8 L74.4 5.7 L72.9 3.0 L71.1 1.7 L68.8 5.0 L65.9 5.7 L63.4 5.5 L60.8 5.2 L58.9 9.5 L55.7 8.2 L53.0 4.0 L51.2 3.8 L49.7 7.6 L47.5 8.3 L45.4 9.2 L42.5 1.5 L40.7 8.8 L38.5 9.3 L36.4 2.1 L33.8 7.7 L32.0 2.2 L30.0 9.2 L27.2 2.4 L25.3 2.3 L23.8 7.9 L22.1 6.0 L19.9 3.0 L17.2 2.5 L14.6 2.4 L12.5 3.2 L10.6 9.3 L7.7 3.9 L4.8 3.2 L2.6 8.3 L0.1 2.3 L0 5Z'/%3E%3C/svg%3E") bottom/100% 12px no-repeat}
+.tcard .strip{background:none;border:0;border-left:4px solid var(--tc);border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);min-height:54px;padding:6px 10px;margin:0}
+.tcard .strips{gap:0}
+.tcol h5{border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:0!important}
 .tcard .th{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 18px var(--fd);text-transform:uppercase;margin-bottom:10px}
 .tcard .th .sw{color:var(--mute);font-size:20px}
 .tcard .th .pill{margin-left:auto}
@@ -727,16 +733,14 @@ function tradeCard(x,t){
   const aGets=x.a===A?x.aGets:x.bGets,bGets=x.a===A?x.bGets:x.aGets;
   const av=aGets.reduce((s,id)=>s+val(byId(id)),0),bv=bGets.reduce((s,id)=>s+val(byId(id)),0),d=av-bv;
   const col=(team,ids,lbl)=>`<div class="tcol"><h5>${lbl}</h5><div class="strips">${ids.map(id=>assetStrip(byId(id))).join("")}</div></div>`;
-  return`<div class="tcard"><div class="th">${logo(A,"tag")} ${esc(T[A][1])} <span class="sw">⇄</span> ${logo(B,"tag")} ${esc(T[B][1])}${x.cpu?' <span class="pill">CPU trade</span>':""}<span class="pill ${d>=0?"up":"dn"}">${mine?"Net ":esc(T[A][1])+" net "}${d>=0?"+":""}${d} pts</span></div>
-    <div class="tcols">${col(A,aGets,mine?"You got":`${esc(T[A][1])} got`)}${col(B,bGets,mine?"You gave":`${esc(T[B][1])} got`)}</div></div>`;
+  return`<div class="tcw"><div class="tcard"><div class="th">${logo(A,"tag")} ${esc(T[A][1])} <span class="sw">⇄</span> ${logo(B,"tag")} ${esc(T[B][1])}${x.cpu?' <span class="pill">CPU trade</span>':""}<span class="pill ${d>=0?"up":"dn"}">${mine?"Net ":esc(T[A][1])+" net "}${d>=0?"+":""}${d} pts</span></div>
+    <div class="tcols">${col(A,aGets,mine?"You got":`${esc(T[A][1])} got`)}${col(B,bGets,mine?"You gave":`${esc(T[B][1])} got`)}</div></div></div>`;
 }
 function renderMine(){
   $("tab-mine").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="small mute">${S.cur} of ${S.picks.length} picks made</span><button id="exitBtn">New draft</button></div>`+[...S.user].map(t=>{
-    const mine=S.picks.filter(p=>p.owner===t);const fut=S.future.filter(f=>f.owner===t);const made=mine.filter(p=>p.pl).length;
-    const myTr=S.trades.filter(x=>x.a===t||x.b===t);
-    return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(needOf(t).join(", "))}</div></div><div class="stats"><div class="stat"><b>${made}</b><span>Drafted</span></div><div class="stat"><b>${mine.length-made}</b><span>Picks left</span></div><div class="stat"><b>${myTr.length}</b><span>Trades</span></div></div></div>
-      <div class="sec2">Draft picks<small>${mine.length} this draft</small></div><div class="strips">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks in these rounds. Trade up to get back in.</div>'}</div>
-      <div class="sec2">2028 picks<small>${fut.length} owned</small></div><div class="strips">${fut.map(p=>assetStrip(p,p.orig!==t?`From ${esc(T[p.orig][1])} via trade`:"Own pick")).join("")||'<div class="empty-note">All traded away.</div>'}</div>
+    const made=S.picks.filter(p=>p.owner===t&&p.pl);
+    return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(needOf(t).join(", "))}</div></div></div>
+      <div class="sec2">Draft picks<small>${made.length} ${made.length===1?"player":"players"}</small></div><div class="strips">${made.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made yet. Your players will show up here as you draft them.</div>'}</div>
     </section>`}).join("");
 }
 function renderLog(){
