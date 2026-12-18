@@ -90,6 +90,15 @@ header .palm.tl{left:0;width:min(190px,calc((100% - 30px) * .2))}
 header .palm.tr{right:0;width:min(190px,calc((100% - 30px) * .2));transform:scaleX(-1)}
 body.inroom header .palm.tl,body.inroom header .palm.tr{width:96px}
 @media(max-width:600px){header .palm.tl,header .palm.tr{width:132px}}
+
+/* draft room strip: matches the sunset banner */
+.lobby{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(105deg,#e0206f 0%,#ff4d5a 45%,#ff8a3d 100%)!important;box-shadow:0 4px 0 #4a1240,0 8px 18px rgba(74,18,64,.22);padding:14px 16px 16px!important}
+.lobby::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,rgba(255,255,255,.4) 1.3px,transparent 1.9px) 0 0/11px 11px;-webkit-mask:linear-gradient(100deg,transparent 30%,#000 90%);mask:linear-gradient(100deg,transparent 30%,#000 90%)}
+.lobby::after{content:"";position:absolute;z-index:-1;right:-40px;bottom:-95px;width:190px;height:190px;border-radius:50%;background:repeating-linear-gradient(to bottom,#ffe3a1 0 13px,transparent 13px 19px);opacity:.38}
+.lobby h2{text-shadow:0 2px 0 rgba(120,20,40,.3);font-style:normal!important}
+.lobby .pri{background:#4a1240!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #ffc53d,0 6px 12px rgba(74,18,64,.3)!important;font:800 17px var(--fd)!important;text-transform:uppercase;letter-spacing:.03em}
+.lobby .pri:hover{background:#5c1a50!important}
+.lobby .ghost{background:rgba(255,255,255,.18)!important;border-color:#fff!important}
 </style>
 </head>
 <body>
