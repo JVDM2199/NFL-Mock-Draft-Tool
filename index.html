@@ -140,7 +140,7 @@ main{max-width:1240px;margin:auto;padding:16px}
 .bug .act button.wide{width:auto;padding:0 10px;display:flex;gap:5px;align-items:center;font-size:14px;font-weight:600}
 .bug .act button:disabled{opacity:.35}
 .bug svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.bug .prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:rgba(255,255,255,.85)}
+.bug .prog{display:none!important}
 .bug.me{background:linear-gradient(100deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 70%,#000) 100%);box-shadow:inset 0 -3px 0 var(--acc),0 4px 14px rgba(0,0,0,.18)}
 .bug.me .st{background:var(--acc);color:#1a1400}
 .bug.me .lg{box-shadow:0 0 0 3px var(--acc);animation:otc 3s ease-in-out infinite}
@@ -286,7 +286,7 @@ body.inroom header button{min-height:36px;font-size:14px}
  #panes>#tab-players{display:flex!important;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:0 0 env(safe-area-inset-bottom);max-height:78vh;max-height:78dvh}
  #sheetBar{display:flex;align-items:center;gap:8px;padding:4px 12px 6px;flex:none;touch-action:none;cursor:grab;user-select:none}
  #sheetBar .grip{flex:1;text-align:left;background:transparent;border:0;padding:4px 0;min-height:44px;display:block;touch-action:none}
- #sheetBar .grip::before{content:"";display:block;width:46px;height:12px;border-radius:50%;margin:0 auto 4px;background:repeating-linear-gradient(90deg,transparent 0 5px,#fff 5px 7px) 15px 3px/16px 6px no-repeat,linear-gradient(#fff,#fff) 13px 5px/20px 2px no-repeat,var(--lthr)}
+ #sheetBar .grip::before{content:"";display:block;width:40px;height:5px;border-radius:3px;margin:2px auto 8px;background:#cfc9b8}
  #sheetBar b{font:700 19px var(--fb)}
  #sheetBar .grip span{font-size:13px;color:var(--mute);margin-left:6px}
  #sheetBar button:not(.grip){min-height:40px;padding:0 12px;font-size:14px}
@@ -300,7 +300,8 @@ body.inroom header button{min-height:36px;font-size:14px}
  #tab-players[data-s=full] #roll{display:block;flex:1 1 auto;min-height:0;max-height:none}
  #tab-players[data-s=free] #roll{display:block;flex:1 1 auto;min-height:0;max-height:none}
  #tab-players.drag #roll{display:block;flex:1 1 auto;min-height:0;max-height:none}
- #tab-players.drag{transition:none}
+ #tab-players.drag{transition:none;will-change:transform}
+#tab-players.settle{transition:transform .18s ease-out!important}
  #tab-players.snap{transition:height .22s ease-out}
  #tab-players.otc{box-shadow:0 -6px 24px rgba(0,0,0,.18),inset 0 4px 0 var(--acc)}
 }
@@ -872,16 +873,22 @@ let sheetH=0,lastOpen={s:"peek",h:0};
 function setSheet(s,h){const was=sheet,el=$("tab-players");sheet=s;el.dataset.s=s;
   if(s==="free"){sheetH=h;el.style.height=h+"px";el.style.maxHeight="none"}else{el.style.height="";el.style.maxHeight=""}
   if(s==="peek"||s==="free")lastOpen={s,h:sheetH};$("sheetAll").textContent=s==="full"?"Collapse":"Search all";if(was!==s&&S)renderPlayers();syncPad()}
-// drag the bar up/down to open or close the pool
-{let y0=0,h0=0,t0=0,drag=false,moved=false;const el=$("tab-players"),bar=$("sheetBar");
+// drag the bar up/down to open or close the pool.
+// During a drag the panel is given its tallest height once and slid with a GPU transform (no relayout per finger move);
+// the real height is set once on release.
+{let y0=0,h0=0,t0=0,drag=false,moved=false,full=0,cur=0,raf=0,lastY=0;const el=$("tab-players"),bar=$("sheetBar");
  const H=()=>{const barH=bar.offsetHeight;return{min:barH,peek:barH+280,full:innerHeight*0.9}};
- bar.addEventListener("pointerdown",e=>{if(innerWidth>=1000||e.target.closest("#sheetAll"))return;drag=true;moved=false;y0=e.clientY;h0=el.offsetHeight;t0=performance.now();bar.setPointerCapture(e.pointerId)});
- bar.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-y0;if(Math.abs(dy)>6&&!moved){moved=true;el.classList.add("drag")}
-  if(moved){const hs=H();el.style.height=Math.max(hs.min,Math.min(hs.full,h0-dy))+"px";el.style.maxHeight="none"}});
+ const paint=()=>{raf=0;el.style.transform=`translate3d(0,${full-cur}px,0)`};
+ bar.addEventListener("pointerdown",e=>{if(innerWidth>=1000||e.target.closest("#sheetAll"))return;drag=true;moved=false;y0=lastY=e.clientY;h0=el.offsetHeight;t0=performance.now();bar.setPointerCapture(e.pointerId)});
+ bar.addEventListener("pointermove",e=>{if(!drag)return;lastY=e.clientY;const dy=e.clientY-y0;
+  if(Math.abs(dy)>4&&!moved){moved=true;const hs=H();full=Math.round(hs.full);cur=h0;
+    el.classList.add("drag");el.style.maxHeight="none";el.style.height=full+"px";el.style.transform=`translate3d(0,${full-cur}px,0)`}
+  if(moved){const hs=H();cur=Math.max(hs.min,Math.min(full,h0-dy));if(!raf)raf=requestAnimationFrame(paint)}},{passive:true});
  const end=e=>{if(!drag)return;drag=false;if(!moved){if(e.type==="pointerup"){toggleSheet();justDragged=true;setTimeout(()=>justDragged=false,350)}return}
-  const dy=e.clientY-y0,v=dy/Math.max(1,performance.now()-t0),h=el.offsetHeight,hs=H();
-  el.classList.remove("drag");justDragged=true;setTimeout(()=>justDragged=false,350);
-  if(h<=hs.min+14)setSheet("min");else setSheet("free",Math.round(h))};
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  const hs=H(),h=Math.round(cur);justDragged=true;setTimeout(()=>justDragged=false,350);
+  const commit=()=>{el.classList.remove("drag","settle");el.style.transform="";if(h<=hs.min+14)setSheet("min");else setSheet("free",h)};
+  if(h<=hs.min+14&&cur>hs.min+1){el.classList.add("settle");el.style.transform=`translate3d(0,${full-hs.min}px,0)`;setTimeout(commit,180)}else commit()};
  bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);}
 let justDragged=false;
 function syncPad(){const el=$("tab-players");document.body.style.paddingBottom=window.innerWidth<1000&&S&&!$("room").classList.contains("hide")?el.offsetHeight+"px":""}
@@ -980,7 +987,7 @@ function finish(){
     const G=teamGrade(t);const gr=mine.length||ts.lines.length?gradeOf(G.score):"–";
     const steals=mine.filter(p=>p.n-PLAYERS[p.pl-1].c>=8).length;
     return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(nd.join(", "))}</div></div>
-      <div class="stats"><div class="stat"><b>${mine.length}</b><span>Picks</span></div><div class="stat"><b>${mine.length?gradeOf(G.pickPart):"–"}</b><span>Pick grade</span></div><div class="stat"><b>${steals}</b><span>Value picks</span></div><div class="stat"><b>${ts.lines.length}</b><span>Trades</span></div>${ts.lines.length?`<div class="stat"><b class="${ts.tv>=0?"up":"dn"}">${ts.tv>=0?"+":""}${ts.tv}</b><span>Trade pts</span></div><div class="stat"><b class="${G.tradePart>=0?"up":"dn"}">${G.tradePart>=0?"+":""}${G.tradePart.toFixed(1)}</b><span>Trade boost</span></div>`:""}</div>
+      <div class="stats"><div class="stat"><b>${mine.length}</b><span>Picks</span></div><div class="stat"><b>${mine.length?gradeOf(G.pickPart):"–"}</b><span>Pick grade</span></div><div class="stat"><b>${ts.lines.length}</b><span>Trades</span></div>${ts.lines.length?`<div class="stat"><b class="${ts.tv>=0?"up":"dn"}">${ts.tv>=0?"+":""}${ts.tv}</b><span>Trade pts</span></div><div class="stat"><b class="${G.tradePart>=0?"up":"dn"}">${G.tradePart>=0?"+":""}${G.tradePart.toFixed(1)}</b><span>Trade boost</span></div>`:""}</div>
       <div class="gbox"><div class="grade">${gr}</div><span>Draft grade</span></div></div>
       <div class="sec2">Draft picks<small>${mine.length} players</small></div><div class="dcards">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made.</div>'}</div>
       ${ts.extra.length?`<div class="sec2">Added in trades<small>Picks you still hold</small></div><div class="strips">${ts.extra.map(p=>assetStrip(p,p.fut?`From ${esc(T[p.orig][1])} · next year`:`From ${esc(T[p.orig][1])} · round not drafted`)).join("")}</div>`:""}
