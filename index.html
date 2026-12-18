@@ -546,6 +546,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .bar #selInfo,.bar .btxt{font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:16px;color:var(--ink);opacity:1}
 .bar #selInfo.mute{color:var(--mute)}
 @media(max-width:600px){.bar.sbar{margin:12px -6px calc(8px + env(safe-area-inset-bottom))!important;bottom:8px;padding:14px 12px 12px!important}.bar .btxt{font-size:14px;text-align:center;width:100%}.bar.rbar>span:last-child{width:100%}.bar.rbar button{flex:1 1 0}}
+
+/* secondary buttons on the action bars: same type as the site, plum outline with a raised edge */
+.bar #needsBtn,.bar #copyBtn{background:#fff!important;color:#4a1240!important;border:2px solid #4a1240!important;border-radius:12px;font:800 16px var(--fd)!important;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 3px 0 #4a1240;transition:transform .08s,box-shadow .08s,background .15s}
+.bar #needsBtn:hover,.bar #copyBtn:hover{background:#fff0f4!important}
+.bar #needsBtn:active,.bar #copyBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #4a1240}
+.bar #copyBtn{min-height:44px;padding:0 16px}
 </style>
 <dialog id="tradeDlg"><div class="dh"><h2>Trade picks</h2><button data-close>Close</button></div>
   <div class="db">
