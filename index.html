@@ -162,8 +162,9 @@ body.inroom header button{min-height:36px;font-size:14px}
 #ticker .tk{flex:none;scroll-snap-align:start;min-width:170px;border-radius:12px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--turf);font-size:14px;line-height:1.25}
 #ticker .tk small{color:var(--mute);display:block}
 #ticker .tk b{display:block;font-size:16px}
-#ticker .tk.fresh{animation:pop .6s ease-out}
-@keyframes pop{from{transform:translateY(-6px);box-shadow:0 0 0 3px var(--acc)}to{transform:none;box-shadow:none}}
+#ticker .tk.fresh{animation:pop .7s cubic-bezier(.22,.8,.3,1)}
+@keyframes pop{from{opacity:.35;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes otcGlow{0%,100%{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 3px rgba(246,185,26,.55)) drop-shadow(0 4px 6px rgba(60,40,5,.15))}50%{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 9px rgba(246,185,26,.9)) drop-shadow(0 4px 6px rgba(60,40,5,.15))}}
 /* board grid */
 .rounds{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;align-items:center}
 .rounds button{flex:none;min-width:48px;padding:0 12px}
@@ -189,19 +190,19 @@ body.inroom header button{min-height:36px;font-size:14px}
 .card.mine::after{bottom:auto!important;top:34px}
 .cmp .card .ov{display:none}
 .cmp .card.mine{box-shadow:inset 0 -4px 0 var(--acc)}
-.tw{filter:drop-shadow(0 1.5px 1px rgba(70,50,10,.28)) drop-shadow(0 0 .5px rgba(70,50,10,.35));min-width:0}
+.tw{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 4px 4px rgba(60,40,5,.16)) drop-shadow(0 10px 10px rgba(60,40,5,.10));min-width:0}
 .tw.t0 .card{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V90.4L100.0 95.9 L97.4 97.7 L95.0 97.1 L91.9 94.5 L88.3 94.4 L85.0 94.6 L82.6 96.5 L78.2 94.9 L75.5 97.6 L70.8 97.3 L67.6 99.5 L65.2 98.8 L62.3 95.0 L59.8 95.9 L55.5 95.2 L51.7 97.7 L48.6 97.2 L46.2 94.5 L43.5 97.9 L40.2 95.9 L36.4 96.6 L33.5 98.5 L29.4 95.5 L25.8 97.0 L21.3 98.1 L18.3 99.5 L15.8 96.5 L11.7 95.0 L8.2 94.4 L4.2 98.3 L0.6 98.9 L0 97.8Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V90.4L100.0 95.9 L97.4 97.7 L95.0 97.1 L91.9 94.5 L88.3 94.4 L85.0 94.6 L82.6 96.5 L78.2 94.9 L75.5 97.6 L70.8 97.3 L67.6 99.5 L65.2 98.8 L62.3 95.0 L59.8 95.9 L55.5 95.2 L51.7 97.7 L48.6 97.2 L46.2 94.5 L43.5 97.9 L40.2 95.9 L36.4 96.6 L33.5 98.5 L29.4 95.5 L25.8 97.0 L21.3 98.1 L18.3 99.5 L15.8 96.5 L11.7 95.0 L8.2 94.4 L4.2 98.3 L0.6 98.9 L0 97.8Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .tw.t1 .card{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V89.6L100.0 97.3 L96.6 98.7 L92.0 96.8 L88.0 94.5 L84.0 97.7 L79.2 98.6 L76.3 96.3 L72.3 94.3 L68.9 95.1 L66.4 94.5 L62.2 94.9 L59.4 96.3 L54.9 94.6 L51.6 97.2 L47.1 98.6 L42.6 95.7 L39.3 96.1 L34.8 99.4 L32.3 95.2 L29.4 95.5 L26.0 97.4 L23.1 94.2 L19.8 96.2 L16.1 99.3 L12.1 97.0 L8.3 97.9 L6.0 99.1 L1.8 98.9 L0 96.6Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V89.6L100.0 97.3 L96.6 98.7 L92.0 96.8 L88.0 94.5 L84.0 97.7 L79.2 98.6 L76.3 96.3 L72.3 94.3 L68.9 95.1 L66.4 94.5 L62.2 94.9 L59.4 96.3 L54.9 94.6 L51.6 97.2 L47.1 98.6 L42.6 95.7 L39.3 96.1 L34.8 99.4 L32.3 95.2 L29.4 95.5 L26.0 97.4 L23.1 94.2 L19.8 96.2 L16.1 99.3 L12.1 97.0 L8.3 97.9 L6.0 99.1 L1.8 98.9 L0 96.6Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .tw.t2 .card{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V90.8L100.0 94.8 L96.2 94.5 L93.8 95.3 L91.2 96.0 L88.8 94.2 L86.2 94.7 L83.1 94.3 L78.6 97.5 L76.0 95.6 L72.9 96.2 L70.4 98.8 L65.6 96.7 L62.2 94.7 L59.7 96.1 L56.8 98.7 L54.2 94.3 L49.5 97.1 L46.9 97.1 L44.7 97.1 L39.9 98.9 L35.9 95.6 L32.8 95.1 L28.5 97.1 L24.3 96.0 L21.5 98.6 L16.8 98.8 L12.5 98.6 L8.4 95.4 L4.8 96.1 L2.5 94.4 L0 96.0Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V90.8L100.0 94.8 L96.2 94.5 L93.8 95.3 L91.2 96.0 L88.8 94.2 L86.2 94.7 L83.1 94.3 L78.6 97.5 L76.0 95.6 L72.9 96.2 L70.4 98.8 L65.6 96.7 L62.2 94.7 L59.7 96.1 L56.8 98.7 L54.2 94.3 L49.5 97.1 L46.9 97.1 L44.7 97.1 L39.9 98.9 L35.9 95.6 L32.8 95.1 L28.5 97.1 L24.3 96.0 L21.5 98.6 L16.8 98.8 L12.5 98.6 L8.4 95.4 L4.8 96.1 L2.5 94.4 L0 96.0Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .tw .card{border:0!important;border-radius:3px;padding-bottom:9px!important;background:var(--paper)!important;box-shadow:none!important}
 .tw .card.empty{background:#fbf7ea!important}
 .tw .card.empty .band{opacity:.9}
-.tw.now{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 2px var(--acc)) drop-shadow(0 0 4px var(--acc)) drop-shadow(0 2px 2px rgba(70,50,10,.3))}
+.tw.now{animation:otcGlow 2.4s ease-in-out infinite}
 .tw.now .card{background:#fff8de!important}
 .tw .card.mine{box-shadow:inset 0 -9px 0 var(--acc)!important;background:#ffefbf!important}
 .tw .card.empty.mine{background:#fff3cf!important}
-.tw:nth-child(4n+1){transform:rotate(-.4deg)}.tw:nth-child(4n+3){transform:rotate(.35deg)}
-.tw.fresh{animation:pop .6s ease-out}
+.tw:nth-child(4n+1){rotate:-.4deg}.tw:nth-child(4n+3){rotate:.35deg}
+.tw.fresh{animation:pop .7s cubic-bezier(.22,.8,.3,1)}
 
 .rounds .dens{margin-left:auto}
 .card .band{display:flex;align-items:center;gap:6px;margin:-8px -10px 6px;padding:4px 8px;background:var(--tc);border-bottom:3px solid var(--t2);color:#fff;font:700 15px/1.1 var(--fb)}
@@ -238,7 +239,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 .card .otc{font:700 13px var(--fb);color:var(--acc)}
 .card .otc{color:#8a6a00!important}
 .card.mine::after{content:"You";position:absolute;right:6px;bottom:22px;font:700 11px var(--fb);background:var(--acc);color:#1a1400;border-radius:99px;padding:0 6px}
-.card.fresh{animation:pop .6s ease-out}
+.card.fresh{animation:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:12px 0 4px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--pc);margin-right:4px;vertical-align:middle}
 #pickCta{display:none!important}
@@ -339,7 +340,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 .sec2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--turf);font:800 17px var(--fd);text-transform:uppercase;letter-spacing:.03em;color:var(--turf)}
 .sec2 small{font:600 13px var(--fb);text-transform:none;letter-spacing:0;color:var(--mute)}
 .strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
-.strip{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--tc,var(--turf));border-radius:10px;padding:9px 12px;box-shadow:0 1px 2px rgba(60,40,10,.08);min-height:64px}
+.strip{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--tc,var(--turf));border-radius:10px;padding:9px 12px;box-shadow:0 1px 1px rgba(60,40,5,.18),0 4px 8px rgba(60,40,5,.10),0 10px 18px rgba(60,40,5,.06);min-height:64px}
 .strip .no{text-align:center;font:700 12px var(--fb);color:var(--mute);line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
 .strip .no b{display:block;font:800 24px/1.05 var(--fd);color:var(--ink)}
 .strip .nm{font:800 19px/1.1 var(--fd);text-transform:uppercase;overflow-wrap:anywhere}
@@ -379,7 +380,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 .tx-col h5{margin:0 0 8px;font:800 italic 14px var(--fd);text-transform:uppercase;color:var(--ink);letter-spacing:.03em;display:flex;align-items:center;gap:6px}
 .tx-col h5 i{width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:0 0 0 2px #fff}
 .tx-col .slips{display:grid;gap:7px}
-.sw{filter:drop-shadow(0 1.5px 1px rgba(70,50,10,.28)) drop-shadow(0 0 .5px rgba(70,50,10,.3))}
+.sw{filter:drop-shadow(0 1px .5px rgba(60,40,5,.32)) drop-shadow(0 4px 4px rgba(60,40,5,.14)) drop-shadow(0 8px 8px rgba(60,40,5,.08))}
 .sw:nth-child(odd){transform:rotate(-.5deg)}.sw:nth-child(even){transform:rotate(.4deg)}
 .slip{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--paper);padding:7px 10px 11px;border-radius:3px 3px 0 0}
 .slip .no{text-align:center;font:700 11px var(--fb);color:var(--mute);line-height:1.1;border-right:1px solid var(--line);padding-right:10px}
@@ -421,7 +422,7 @@ footer a{color:inherit}
 </style>
 <footer><details><summary>Data sources</summary>
   <p><b>Consensus rank:</b> 65% where analysts are mocking a player, 35% where current big boards rank him. Mocks (first round, December 2026): PFF (Carragher), CBS Sports (Renner, Wilson, Edwards), DraftTek, Sports Illustrated, Bleacher Report, plus ESPN's Field Yates (top 10). A player left out of a mock's first round counts as pick 45 for that mock. Boards: DraftTek Top 150, NFL Draft Countdown Top 150 and Pro Football Network Top 100 (December 2026). The preseason NFLDraftMock Top 300 is only used to order players deeper than the current boards go. Includes underclassmen projected for 2027, declared or not. No kickers, punters or long snappers are on the board yet.</p>
-  <p><b>Draft order:</b> round 1 from Pro Football Rumors (Dec 14, 2026); rounds 2–7 use each original team's slot. Later-round trades and compensatory picks aren't included yet. Team needs from CBS Sports; IND, GB, LAR, JAX and CHI needs are placeholders, so edit them. Trade values use the Jimmy Johnson chart; future picks count as mid-next-round.</p>
+  <p><b>Draft order:</b> round 1 from Pro Football Rumors (Dec 14, 2026); rounds 2–7 use each original team's slot. Later-round trades and compensatory picks aren't included yet. Team needs from CBS Sports; IND, GB, LAR, JAX and CHI needs are placeholders, so edit them. Trade values use the Draft Room chart: No. 1 is worth 3,000 points on a smooth curve that keeps top picks at a premium but gives mid and late-round picks more weight than the old Jimmy Johnson chart. Future picks count as a late-round pick of the same round.</p>
   <p><b>Grades:</b> each pick's slot vs. the player's consensus rank, plus team need and net trade value.</p>
 </details></footer>
 </main>
@@ -469,7 +470,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 
 <dialog id="inboxDlg"><div class="dh"><h2>Trade offers</h2><button data-close>Close</button></div>
   <div class="db" id="inboxBody"></div>
-  <div class="df"><span class="small mute" id="inboxNote">Teams call while you're on the clock. Values use the Jimmy Johnson chart.</span><button id="inboxBuild">Make my own offer</button></div>
+  <div class="df"><span class="small mute" id="inboxNote">Teams call while you're on the clock. Values use the Draft Room trade chart.</span><button id="inboxBuild">Make my own offer</button></div>
 </dialog>
 
 <script>
@@ -488,10 +489,10 @@ const posNeed=p=>p==="DT"?"DL":p;
 const GC={Offense:"#2a7a45",Defense:"#2a7a45","Special teams":"#2a7a45"};
 const GRP={QB:"Offense",RB:"Offense",WR:"Offense",TE:"Offense",OT:"Offense",IOL:"Offense",EDGE:"Defense",DT:"Defense",LB:"Defense",CB:"Defense",S:"Defense",K:"Special teams",P:"Special teams",LS:"Special teams"};
 const PC=Object.fromEntries(Object.entries(GRP).map(([k,g])=>[k,GC[g]]));
-// Jimmy Johnson chart
-const JJ=(()=>{const a=[3000,2600,2200,1800,1700,1600,1500,1400,1350,1300,1250,1200,1150,1100,1050,1000,950,900,875,850,800,780,760,740,720,700,680,660,640,620,600,590,580,560,550,540,530,520,510,500,490,480,470,460,450,440,430,420,410,400,390,380,370,360,350,340,330,320,310,300,292,284,276,270,265,260,255,250,245,240,235,230,225,220,215,210,205,200,195,190,185,180,175,170,165,160,155,150,145,140,136,132,128,124,120,116,112,108,104,100,96,92,88,86,84,82,80,78,76,74,72,70,68,66,64,62,60,58,56,54,52,50,49,48,47,46,45,44];while(a.length<224){const i=a.length;a.push(Math.max(2,Math.round(43-(i-128)*0.43)))}return a})();
-const pv=n=>JJ[Math.min(n,224)-1]||2;
-const futVal=r=>r===1?pv(40):r===2?pv(80):r===3?pv(112):pv(Math.min(224,96+r*32));
+// Draft Room value chart: #1 = 3000, smooth curve that keeps top picks premium
+// but gives mid and late rounds real value (between Jimmy Johnson and modern analytics charts)
+const pv=n=>Math.round(3000*Math.pow((Math.min(Math.max(n,1),260)+4)/5,-0.8));
+const futVal=r=>pv(r*32-8);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem("md27:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("md27:"+k,JSON.stringify(v))}catch(e){}}};
@@ -501,7 +502,7 @@ const tname=t=>T[t][0]+" "+T[t][1];
 let cfg=Object.assign({dense:true,teams:[],rounds:1,speed:1,rand:1,board:"c",cpuTr:0},store.get("cfg",{}));
 let needs=Object.assign({},store.get("needs",{}));
 const needOf=t=>(needs[t]||NEEDS0[t]).split(",").map(s=>s.trim().toUpperCase()).filter(Boolean);
-let sheet="peek",sheetPrev=null;
+let sheet="peek",sheetPrev=null;const fitCache=new Map();
 let S=null, timer=null, paused=false, posFilter="All", tab="board", viewRound=0, lastSeen=0;
 
 // ---------- setup ----------
@@ -730,16 +731,16 @@ function renderBoard(){
       return`<div class="tw t${p.n%3} ${p.n>lastSeen&&i===S.cur-1?"fresh":""}"><div class="card ${isUser(p.owner)?"mine":""}" style="--pc:${PC[pl.pos]};--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="fn"><span>${esc(fn)}</span></div><div class="ln ${lc}">${esc(ln)}</div><div class="ps"><span><b>${pl.pos}</b><span class="sch"> ${esc(pl.sch)}</span>${d>=8?` <span class="dv up">+${d}</span>`:d<=-12?` <span class="dv dn">${d}</span>`:""}</span><span class="pn">${no}</span></div></div></div>`}
     const now=i===S.cur&&S.started;
     return`<div class="tw t${p.n%3} ${now?"now":""}"><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).join("");
-  requestAnimationFrame(()=>document.querySelectorAll("#bgrid .ln, #bgrid .band .nk").forEach(e=>{let s=parseFloat(getComputedStyle(e).fontSize),g=0;while(e.scrollWidth>e.clientWidth+1&&s>8&&g++<12){s-=0.5;e.style.fontSize=s+"px"}}));
+  requestAnimationFrame(()=>document.querySelectorAll("#bgrid .ln, #bgrid .band .nk").forEach(e=>{const ck=(innerWidth<1000?"c":"l")+e.textContent;if(fitCache.has(ck)){const v=fitCache.get(ck);if(v)e.style.fontSize=v;return}const done=()=>fitCache.set(ck,e.style.fontSize||"");let s=parseFloat(getComputedStyle(e).fontSize),g=0;while(e.scrollWidth>e.clientWidth+1&&s>8&&g++<12){s-=0.5;e.style.fontSize=s+"px"};done()}));
   $("legend").innerHTML='<span>Green or red number on a card = value or reach vs. consensus rank</span>';
   if(S.cur>lastSeen)lastSeen=S.picks[S.cur-1]?S.picks[S.cur-1].n:0;
-  if(tab==="board"&&!viewRound){const now=$("bgrid").querySelector(".now");if(now&&window.innerWidth<1000)now.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  if(tab==="board"&&!viewRound){const now=$("bgrid").querySelector(".now");if(now&&window.innerWidth<1000){const r=now.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-(sheet==="min"?60:$("tab-players").offsetHeight))now.scrollIntoView({block:"center",behavior:"smooth"})}}
 }
 function slotLbl(p){return p.fut?`<span>2028</span><b>R${p.r}</b>`:`<span>Rd ${p.r}</span><b>${p.n}</b>`}
 function pickStrip(p,t,opt={}){
   const pl=p.pl&&PLAYERS[p.pl-1];const tc=T[t][2];const tags=[];
   if(p.orig!==t)tags.push(`<span class="pill tr">From ${esc(T[p.orig][1])}</span>`);
-  if(pl){const d=p.n-pl.c;tags.push(d>=8?`<span class="pill up">Value +${d}</span>`:d<=-12?`<span class="pill dn">Reach ${d}</span>`:`<span class="pill">Fair value</span>`);
+  if(pl){const d=p.n-pl.c;const pg=gradeOf(pickScore(p,t));tags.unshift(`<span class="pill ${/^A/.test(pg)?"up":/^[DF]|C-/.test(pg)?"dn":""}" style="font-weight:800">Grade ${pg}</span>`);tags.push(d>=8?`<span class="pill up">Value +${d}</span>`:d<=-12?`<span class="pill dn">Reach ${d}</span>`:`<span class="pill">Fair value</span>`);
     if(needOf(t).includes(posNeed(pl.pos)))tags.push('<span class="pill nd">Need</span>');
     return`<div class="strip" style="--tc:${tc}"><div class="no">${slotLbl(p)}</div><div><div class="nm">${esc(pl.n)}</div><div class="sub">${pl.pos} · ${esc(pl.sch)} · ${esc(bio(pl))} · Consensus #${pl.c}</div></div><div class="tags">${tags.join("")}</div></div>`}
   const now=S.picks[S.cur]===p;
@@ -866,7 +867,17 @@ $("trPropose").onclick=()=>{
 $("tradeBtn").onclick=openTrade;
 
 // ---------- results ----------
-const GR=[[12,"A+"],[7,"A"],[3,"A-"],[0,"B+"],[-3,"B"],[-7,"B-"],[-11,"C+"],[-16,"C"],[-22,"C-"],[-1e9,"D"]];
+const GR=[[2.2,"A+"],[1.5,"A"],[1.0,"A-"],[0.6,"B+"],[0.25,"B"],[-0.1,"B-"],[-0.45,"C+"],[-0.8,"C"],[-1.2,"C-"],[-1.7,"D"],[-1e9,"F"]];
+function pickScore(p,t){const pl=PLAYERS[p.pl-1];const r=Math.log2(pv(pl.c)/pv(p.n));const need=needOf(t).indexOf(posNeed(pl.pos));return 0.4+Math.max(-4,Math.min(4,2.2*r))+(need>=0?0.45-need*0.06:-0.1)}
+const gradeOf=s=>GR.find(([c])=>s>=c)[1];
+function teamGrade(t){
+  const mine=S.picks.filter(p=>p.owner===t&&p.pl);const ts=tradeSummary(t);
+  let w=0,s=0;mine.forEach(p=>{const k=pv(p.n);w+=k;s+=k*pickScore(p,t)});
+  const pickPart=w?s/w:0;
+  const capital=S.picks.concat(S.extra,S.future).filter(p=>p.orig===t).reduce((a,p)=>a+val(p),0)||1;
+  const tradePart=Math.max(-3,Math.min(3,8*ts.tv/capital));
+  return{score:pickPart+tradePart,pickPart,tradePart,ts,mine};
+}
 function tradeSummary(t){
   const tr=S.trades.filter(x=>x.a===t||x.b===t);
   const got=new Set();let tv=0;
@@ -883,11 +894,10 @@ function finish(){
   $("resCols").innerHTML=[...S.user].map(t=>{
     const mine=S.picks.filter(p=>p.owner===t&&p.pl);const nd=needOf(t);
     const ts=tradeSummary(t);
-    let sc=0;mine.forEach(p=>{const pl=PLAYERS[p.pl-1];const d=p.n-pl.c;const need=nd.indexOf(posNeed(pl.pos));sc+=Math.max(-40,Math.min(40,d))/Math.sqrt(p.n/8+1)+(need>=0?3-need*0.5:-1)});
-    const avg=mine.length?sc/mine.length+ts.tv/400:0;const gr=GR.find(([c])=>avg>=c)[1];
+    const G=teamGrade(t);const gr=mine.length||ts.lines.length?gradeOf(G.score):"–";
     const steals=mine.filter(p=>p.n-PLAYERS[p.pl-1].c>=8).length;
     return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(nd.join(", "))}</div></div>
-      <div class="stats"><div class="stat"><b>${mine.length}</b><span>Picks</span></div><div class="stat"><b>${steals}</b><span>Value picks</span></div><div class="stat"><b>${ts.lines.length}</b><span>Trades</span></div>${ts.lines.length?`<div class="stat"><b class="${ts.tv>=0?"up":"dn"}">${ts.tv>=0?"+":""}${ts.tv}</b><span>Trade pts</span></div>`:""}</div>
+      <div class="stats"><div class="stat"><b>${mine.length}</b><span>Picks</span></div><div class="stat"><b>${mine.length?gradeOf(G.pickPart):"–"}</b><span>Pick grade</span></div><div class="stat"><b>${steals}</b><span>Value picks</span></div><div class="stat"><b>${ts.lines.length}</b><span>Trades</span></div>${ts.lines.length?`<div class="stat"><b class="${ts.tv>=0?"up":"dn"}">${ts.tv>=0?"+":""}${ts.tv}</b><span>Trade pts</span></div><div class="stat"><b class="${G.tradePart>=0?"up":"dn"}">${G.tradePart>=0?"+":""}${G.tradePart.toFixed(1)}</b><span>Trade boost</span></div>`:""}</div>
       <div class="gbox"><div class="grade">${gr}</div><span>Draft grade</span></div></div>
       <div class="sec2">Draft picks<small>${mine.length} players</small></div><div class="strips">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made.</div>'}</div>
       ${ts.extra.length?`<div class="sec2">Added in trades<small>Picks you still hold</small></div><div class="strips">${ts.extra.map(p=>assetStrip(p,p.fut?`From ${esc(T[p.orig][1])} · next year`:`From ${esc(T[p.orig][1])} · round not drafted`)).join("")}</div>`:""}
