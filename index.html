@@ -96,7 +96,7 @@ body.inroom header .palm.tl,body.inroom header .palm.tr{width:96px}
 .lobby::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,rgba(255,255,255,.4) 1.3px,transparent 1.9px) 0 0/11px 11px;-webkit-mask:linear-gradient(100deg,transparent 30%,#000 90%);mask:linear-gradient(100deg,transparent 30%,#000 90%)}
 .lobby::after{content:"";position:absolute;z-index:-1;right:-40px;bottom:-95px;width:190px;height:190px;border-radius:50%;background:repeating-linear-gradient(to bottom,#ffe3a1 0 13px,transparent 13px 19px);opacity:.38}
 .lobby h2{text-shadow:0 2px 0 rgba(120,20,40,.3);font-style:normal!important}
-.lobby .pri{background:#4a1240!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #ffc53d,0 6px 12px rgba(74,18,64,.3)!important;font:800 17px var(--fd)!important;text-transform:uppercase;letter-spacing:.03em}
+.lobby .pri{background:#4a1240!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #2a0822,0 6px 12px rgba(74,18,64,.3)!important;font:800 17px var(--fd)!important;text-transform:uppercase;letter-spacing:.03em}
 .lobby .pri:hover{background:#5c1a50!important}
 .lobby .ghost{background:rgba(255,255,255,.18)!important;border-color:#fff!important}
 </style>
@@ -571,7 +571,35 @@ const T2={ARI:"#FFB612",ATL:"#000000",BAL:"#9E7C0C",BUF:"#C60C30",CAR:"#101820",
  const hd=document.querySelector("header"),w=document.getElementById("hdrMosW"),sun=hd.querySelector(".sun"),big=hd.querySelector(".big");
  const fit=()=>{if(!w||!hd.clientWidth)return;const end=Math.min(sun.offsetLeft,big.offsetLeft)-(hd.clientWidth>700?Math.min(200,hd.clientWidth*0.12):14),start=Math.max(0,end-Math.min(240,end*0.45));
    const m=`linear-gradient(90deg,#000 0,#000 ${start}px,transparent ${end}px)`;w.style.webkitMaskImage=m;w.style.maskImage=m};
- new ResizeObserver(fit).observe(hd);fit();}
+ 
+ // put a different team on every tile you can actually see (AFC North always included), so no repeats on screen
+ const NORTH=["CLE","PIT","BAL","CIN"],REST=["KC","DAL","SF","GB","NYG","PHI","BUF","DET","LAR","MIA","CHI","DEN","SEA","LV","NE","MIN","LAC","TB","NO","HOU","NYJ","ATL","JAX","WAS","IND","ARI","CAR","TEN"];
+ let lastSig="";
+ const assign=()=>{if(!g||!hd.clientWidth)return;const H=hd.getBoundingClientRect(),end=Math.min(sun.offsetLeft,big.offsetLeft)-(hd.clientWidth>700?Math.min(200,hd.clientWidth*0.12):14),solidEnd=end-Math.min(240,end*0.45);
+   const tiles=[...g.children];const fr=g.getAnimations();fr.forEach(a=>a.pause());const t0=fr.map(a=>a.currentTime);fr.forEach(a=>a.currentTime=0);
+   const info=tiles.map(el=>{const r=el.getBoundingClientRect();return{el,x:r.left+r.width/2-H.left,y:r.top+r.height/2-H.top}});
+   fr.forEach((a,i)=>{a.currentTime=t0[i];a.play()});
+   const vis=info.filter(o=>o.y>-26&&o.y<H.height+20&&o.x>-26&&o.x<end+100);
+   const sig=hd.clientWidth+"|"+vis.length;if(sig===lastSig)return;lastSig=sig;
+   const solid=vis.filter(o=>o.x<solidEnd&&o.y>8&&o.y<H.height-14).sort((a,b)=>a.x-b.x||a.y-b.y),other=vis.filter(o=>!solid.includes(o)).sort((a,b)=>a.x-b.x||a.y-b.y);
+   const out=new Map();
+   // AFC North goes on fully visible tiles the title/subtitle don't cover: CLE in the open space beside the title, the rest spread out
+   const txt=[...hd.querySelectorAll("h1,#sub")].map(e=>{const r=e.getBoundingClientRect();return{l:r.left-H.left-6,r:r.right-H.left+6,t:r.top-H.top-4,b:r.bottom-H.top+4}});
+   const under=o=>txt.some(q=>o.x>q.l&&o.x<q.r&&o.y>q.t&&o.y<q.b),inside=o=>o.x>34&&o.x<solidEnd+40&&o.y>16&&o.y<H.height-20;
+   const loose=o=>o.x>18&&o.x<solidEnd+60&&o.y>6&&o.y<H.height-12;
+   const tiers=[vis.filter(o=>inside(o)&&!under(o)),vis.filter(o=>loose(o)&&!under(o)),vis.filter(o=>loose(o)),vis];
+   const tr=Math.max(...txt.map(q=>q.r)),pick=[];
+   for(const cand of tiers){const c=cand.filter(o=>!pick.includes(o));if(!c.length)continue;
+     if(!pick.length){pick.push(c.reduce((a,o)=>{const s=Math.abs(o.x-(tr+60))+Math.abs(o.y-H.height/2)*.6;return s<a[0]?[s,o]:a},[1e9,null])[1])}
+     while(pick.length<4){let best=null,bd=-1;c.forEach(o=>{if(pick.includes(o))return;const d=Math.min(...pick.map(p=>Math.hypot(p.x-o.x,p.y-o.y)));if(d>bd){bd=d;best=o}});if(!best)break;pick.push(best)}
+     if(pick.length>=4)break}
+   pick.forEach((o,j)=>out.set(o,NORTH[j]));
+   let pool=[...NORTH.filter(k=>![...out.values()].includes(k)),...REST],q=0;
+   [...solid,...other].forEach(o=>{if(out.has(o))return;if(q>=pool.length){pool=[...NORTH,...REST];q=0}out.set(o,pool[q++])});
+   let n=0;info.forEach(o=>{const k=out.get(o)||REST[(n++)%REST.length];if(o.el.dataset.k!==k){o.el.dataset.k=k;o.el.outerHTML=tile(k,T[k][2],T2[k]||"#fff").replace("<svg ",`<svg data-k="${k}" `)}});
+ };
+ new ResizeObserver(()=>{fit();requestAnimationFrame(assign)}).observe(hd);fit();requestAnimationFrame(assign);
+ const again=()=>{lastSig="";assign()};document.fonts&&(document.fonts.ready.then(again),document.fonts.addEventListener("loadingdone",again));addEventListener("load",again);setTimeout(again,1500);}
 
 const NEEDS0={MIA:"QB,EDGE,WR,OT,CB",TEN:"EDGE,CB,OT,RB,WR,DL",LAC:"WR,EDGE,DL,CB,IOL",NO:"EDGE,DL,RB,CB,S",ATL:"OT,CB,EDGE,IOL,TE",NYJ:"QB,DL,CB,LB,WR",BAL:"CB,DL,RB,OT,EDGE",PHI:"IOL,OT,CB,TE,DL",ARI:"QB,WR,EDGE,OT,CB",HOU:"OT,IOL,DL,RB,LB",TB:"DL,EDGE,IOL,CB,WR,TE",LV:"WR,CB,DL,IOL,EDGE",WAS:"CB,EDGE,DL,WR,IOL",DAL:"CB,DL,S,EDGE,WR",CLE:"CB,IOL,EDGE,QB,RB,DL,TE",NE:"S,IOL,LB,DL,WR",CAR:"IOL,TE,CB,EDGE,WR",NYG:"DL,IOL,WR,CB,OT",PIT:"CB,QB,WR,S,DL,LB",SEA:"EDGE,CB,WR,OT,IOL",KC:"WR,OT,TE,LB,EDGE",CIN:"CB,RB,LB,S,OT",DET:"CB,RB,TE,S,EDGE,IOL",MIN:"IOL,QB,S,TE,RB,EDGE",DEN:"TE,S,CB,OT,LB",BUF:"S,IOL,CB,LB,DL",SF:"EDGE,IOL,OT,WR,DL",IND:"QB,CB,S,LB,TE",GB:"CB,OT,DL,S,WR",LAR:"CB,QB,OT,WR,LB",JAX:"DL,CB,S,IOL,RB",CHI:"EDGE,DL,S,LB,OT"};
 // Round 1 [owner, original]
