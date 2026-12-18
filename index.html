@@ -494,7 +494,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 <section id="results" class="hide">
   <h2 class="sec">That’s a wrap: draft complete</h2>
   <div id="resCols"></div>
-  <div class="bar"><span></span><span style="display:flex;gap:8px"><button id="copyBtn">Copy results</button><button id="againBtn" class="pri">Draft again</button></span></div>
+  <div class="bar rbar"><span class="btxt">That's your class. Share it or run it back.</span><span style="display:flex;gap:8px"><button id="copyBtn">Copy results</button><button id="againBtn" class="pri">Draft again</button></span></div>
 </section>
 
 <style>
@@ -537,6 +537,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .meter i{display:block;height:100%}
 .msg{font-weight:600}
 .needrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+
+/* bottom action bars (team picker + results): paper cards that match the rest of the site */
+.bar{background:var(--paper)!important;border:1px solid rgba(120,95,50,.16)!important;border-radius:16px;box-shadow:0 1px 0 rgba(60,40,5,.05),0 2px 6px rgba(60,40,5,.08),0 14px 28px -10px rgba(60,40,5,.28);padding:16px 18px 14px!important;margin:16px 0 10px!important;overflow:hidden;isolation:isolate}
+.bar::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#ff2e7e,#ff6a3d 50%,#ffc53d)}
+.bar.sbar{position:sticky;bottom:10px;z-index:5}
+#results .bar.rbar,.bar.rbar{position:relative}
+.bar #selInfo,.bar .btxt{font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:16px;color:var(--ink);opacity:1}
+.bar #selInfo.mute{color:var(--mute)}
+@media(max-width:600px){.bar.sbar{margin:12px -6px calc(8px + env(safe-area-inset-bottom))!important;bottom:8px;padding:14px 12px 12px!important}.bar .btxt{font-size:14px;text-align:center;width:100%}.bar.rbar>span:last-child{width:100%}.bar.rbar button{flex:1 1 0}}
 </style>
 <dialog id="tradeDlg"><div class="dh"><h2>Trade picks</h2><button data-close>Close</button></div>
   <div class="db">
