@@ -147,7 +147,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 #panes{margin-top:4px}
 #panes>div{display:none}
 #panes[data-tab=board] #tab-board,#panes[data-tab=players] #tab-players,#panes[data-tab=mine] #tab-mine,#panes[data-tab=log] #tab-log{display:block}
-#panes[data-tab=mine] #tab-mine{display:grid}
+#panes[data-tab=mine] #tab-mine{display:block}
 @media(min-width:1000px){
  main{max-width:1500px}
  #setup{max-width:1500px}
@@ -315,13 +315,61 @@ body.inroom header button{min-height:36px;font-size:14px}
     <div id="plist"></div>
     </div>
   </div>
-  <div id="tab-mine" class="cols"></div>
+  <div id="tab-mine"></div>
   <div id="tab-log"></div>
   </div>
 </section>
 
 <style>
 #results h2{font-size:30px;margin-bottom:10px}
+.msec{margin:6px 0 26px}
+.thead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:12px;padding:12px 14px}
+.thead .lg{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 15px var(--fd);background:var(--tc);flex:none}
+.thead h3{font-size:26px;line-height:1}
+.thead .meta{font-size:14px;color:var(--mute);margin-top:3px}
+.thead .grow{flex:1 1 200px}
+.thead .stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;min-width:76px}
+.stat b{display:block;font:800 22px/1.1 var(--fd)}
+.stat span{font-size:12px;color:var(--mute)}
+.gbox{background:var(--turf);color:#fff;border-radius:12px;padding:6px 18px 8px;text-align:center;box-shadow:inset 0 -4px 0 var(--acc)}
+.gbox .grade{color:#fff!important;font-size:54px}
+.gbox span{display:block;font:700 12px var(--fb);opacity:.85;text-transform:uppercase;letter-spacing:.05em}
+.sec2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--turf);font:800 17px var(--fd);text-transform:uppercase;letter-spacing:.03em;color:var(--turf)}
+.sec2 small{font:600 13px var(--fb);text-transform:none;letter-spacing:0;color:var(--mute)}
+.strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
+.strip{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--tc,var(--turf));border-radius:10px;padding:9px 12px;box-shadow:0 1px 2px rgba(60,40,10,.08);min-height:64px}
+.strip .no{text-align:center;font:700 12px var(--fb);color:var(--mute);line-height:1.1;border-right:1px dashed var(--line);padding-right:10px}
+.strip .no b{display:block;font:800 24px/1.05 var(--fd);color:var(--ink)}
+.strip .nm{font:800 19px/1.1 var(--fd);text-transform:uppercase;overflow-wrap:anywhere}
+.strip .sub{font-size:13px;color:var(--mute);line-height:1.35}
+.strip .tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:190px}
+.strip.todo{background:transparent;border-style:dashed;box-shadow:none}
+.strip.todo .nm{color:var(--mute)}
+.strip.now{border-color:var(--acc);background:#fff8de}
+.pill{font:700 12px var(--fb);padding:2px 9px;border-radius:99px;background:#efeadb;color:var(--ink);white-space:nowrap}
+.pill.up{background:#dcf1e3;color:#15703a}.pill.dn{background:#fbe2dc;color:#a3311e}.pill.tr{background:#fff0bd;color:#6b5000}.pill.nd{background:var(--acc);color:#2a1d00}.pill.pts{background:#e6eef7;color:#24476e}
+.tcards{display:grid;gap:12px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tcard .th{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 18px var(--fd);text-transform:uppercase;margin-bottom:10px}
+.tcard .th .sw{color:var(--mute);font-size:20px}
+.tcard .th .pill{margin-left:auto}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.tcol h5{margin:0 0 6px;font:700 13px var(--fb);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.tcol .strips{grid-template-columns:1fr}
+#results .bar{position:static;border-top:0;margin-top:0}
+@media(max-width:600px){
+ .thead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+ .thead .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+ .stat{min-width:0;padding:5px 4px}.stat b{font-size:19px}
+ .gbox{grid-column:3;grid-row:1;padding:4px 12px 6px}.gbox .grade{font-size:40px}
+ .strip{grid-template-columns:52px minmax(0,1fr);row-gap:6px}
+ .strip .tags{grid-column:2;justify-content:flex-start;max-width:none}
+ .strip .no b{font-size:21px}
+ .strip.asset{grid-template-columns:52px minmax(0,1fr) auto}
+ .strip.asset .tags{grid-column:auto}
+}
+.empty-note{color:var(--mute);font-size:14px;padding:8px 2px}
 .rsec{font:800 15px var(--fd);text-transform:uppercase;letter-spacing:.03em;margin:14px 0 2px;padding-bottom:3px;border-bottom:2px solid var(--turf);color:var(--turf);display:flex;gap:8px;align-items:baseline}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{display:flex;flex-direction:column;padding:6px 10px;border-radius:8px;background:#fff6d9;border:1px solid #efd27a;font-weight:700;font-size:15px;line-height:1.2}
@@ -332,7 +380,7 @@ body.inroom header button{min-height:36px;font-size:14px}
 </style>
 <section id="results" class="hide">
   <h2 class="sec">That’s a wrap: draft complete</h2>
-  <div class="cols" id="resCols"></div>
+  <div id="resCols"></div>
   <div class="bar"><span></span><span style="display:flex;gap:8px"><button id="copyBtn">Copy results</button><button id="againBtn" class="pri">Draft again</button></span></div>
 </section>
 
@@ -658,13 +706,43 @@ function renderBoard(){
   if(S.cur>lastSeen)lastSeen=S.picks[S.cur-1]?S.picks[S.cur-1].n:0;
   if(tab==="board"&&!viewRound){const now=$("bgrid").querySelector(".now");if(now&&window.innerWidth<1000)now.scrollIntoView({block:"nearest",behavior:"smooth"})}
 }
+function slotLbl(p){return p.fut?`<span>2028</span><b>R${p.r}</b>`:`<span>Rd ${p.r}</span><b>${p.n}</b>`}
+function pickStrip(p,t,opt={}){
+  const pl=p.pl&&PLAYERS[p.pl-1];const tc=T[t][2];const tags=[];
+  if(p.orig!==t)tags.push(`<span class="pill tr">From ${esc(T[p.orig][1])}</span>`);
+  if(pl){const d=p.n-pl.c;tags.push(d>=8?`<span class="pill up">Value +${d}</span>`:d<=-12?`<span class="pill dn">Reach ${d}</span>`:`<span class="pill">Fair value</span>`);
+    if(needOf(t).includes(posNeed(pl.pos)))tags.push('<span class="pill nd">Need</span>');
+    return`<div class="strip" style="--tc:${tc}"><div class="no">${slotLbl(p)}</div><div><div class="nm">${esc(pl.n)}</div><div class="sub">${pl.pos} · ${esc(pl.sch)} · ${esc(bio(pl))} · Consensus #${pl.c}</div></div><div class="tags">${tags.join("")}</div></div>`}
+  const now=S.picks[S.cur]===p;
+  return`<div class="strip todo ${now?"now":""}" style="--tc:${tc}"><div class="no">${slotLbl(p)}</div><div><div class="nm">${now?"On the clock":"Pick to come"}</div><div class="sub">Round ${p.r}, pick ${p.n} overall</div></div><div class="tags">${tags.join("")}</div></div>`;
+}
+function assetStrip(p,sub){
+  const pl=!p.fut&&p.pl&&PLAYERS[p.pl-1];
+  const name=p.fut?`2028 Round ${p.r}`:pl?esc(pl.n):`Round ${p.r}, pick ${p.n}`;
+  const s=sub||(p.fut?`${esc(T[p.orig][1])} pick`:pl?`Used on ${pl.pos}, ${esc(pl.sch)}`:p.orig!==p.owner?`Originally ${esc(T[p.orig][1])}`:"Not used yet");
+  return`<div class="strip asset" style="--tc:${T[p.orig][2]}"><div class="no">${slotLbl(p)}</div><div><div class="nm">${name}</div><div class="sub">${s}</div></div><div class="tags"><span class="pill pts">${val(p)} pts</span></div></div>`;
+}
+function tradeCard(x,t){
+  const mine=t&&(x.a===t||x.b===t);const A=mine?t:x.a,B=mine?(x.a===t?x.b:x.a):x.b;
+  const aGets=x.a===A?x.aGets:x.bGets,bGets=x.a===A?x.bGets:x.aGets;
+  const av=aGets.reduce((s,id)=>s+val(byId(id)),0),bv=bGets.reduce((s,id)=>s+val(byId(id)),0),d=av-bv;
+  const col=(team,ids,lbl)=>`<div class="tcol"><h5>${lbl}</h5><div class="strips">${ids.map(id=>assetStrip(byId(id))).join("")}</div></div>`;
+  return`<div class="tcard"><div class="th">${logo(A,"tag")} ${esc(T[A][1])} <span class="sw">⇄</span> ${logo(B,"tag")} ${esc(T[B][1])}${x.cpu?' <span class="pill">CPU trade</span>':""}<span class="pill ${d>=0?"up":"dn"}">${mine?"Net ":esc(T[A][1])+" net "}${d>=0?"+":""}${d} pts</span></div>
+    <div class="tcols">${col(A,aGets,mine?"You got":`${esc(T[A][1])} got`)}${col(B,bGets,mine?"You gave":`${esc(T[B][1])} got`)}</div></div>`;
+}
 function renderMine(){
-  $("tab-mine").innerHTML=`<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="small mute">${S.cur} of ${S.picks.length} picks made</span><button id="exitBtn">New draft</button></div>`+[...S.user].map(t=>{
-    const mine=S.picks.filter(p=>p.owner===t);const fut=S.future.filter(f=>f.owner===t);
-    return`<div class="box"><h3>${logo(t,"tag")} ${esc(tname(t))}</h3><div class="small mute">Needs: ${esc(needOf(t).join(", "))}</div>${mine.map(p=>{const pl=p.pl&&PLAYERS[p.pl-1];return`<div class="log">${label(p)} — ${pl?`<b>${esc(pl.n)}</b>, ${pl.pos}, ${esc(pl.sch)}`:'<span class="mute">to come</span>'}</div>`}).join("")||'<p class="mute">No picks in these rounds.</p>'}<div class="small mute" style="margin-top:8px">Future picks: ${fut.map(label).join(", ")||"none"}</div></div>`}).join("");
+  $("tab-mine").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="small mute">${S.cur} of ${S.picks.length} picks made</span><button id="exitBtn">New draft</button></div>`+[...S.user].map(t=>{
+    const mine=S.picks.filter(p=>p.owner===t);const fut=S.future.filter(f=>f.owner===t);const made=mine.filter(p=>p.pl).length;
+    const myTr=S.trades.filter(x=>x.a===t||x.b===t);
+    return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(needOf(t).join(", "))}</div></div><div class="stats"><div class="stat"><b>${made}</b><span>Drafted</span></div><div class="stat"><b>${mine.length-made}</b><span>Picks left</span></div><div class="stat"><b>${myTr.length}</b><span>Trades</span></div></div></div>
+      <div class="sec2">Draft picks<small>${mine.length} this draft</small></div><div class="strips">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks in these rounds. Trade up to get back in.</div>'}</div>
+      <div class="sec2">2028 picks<small>${fut.length} owned</small></div><div class="strips">${fut.map(p=>assetStrip(p,p.orig!==t?`From ${esc(T[p.orig][1])} via trade`:"Own pick")).join("")||'<div class="empty-note">All traded away.</div>'}</div>
+    </section>`}).join("");
 }
 function renderLog(){
-  $("tab-log").innerHTML=S.trades.length?S.trades.map(x=>`<div class="log"><b>${x.a}</b> get ${x.aGets.map(id=>label(byId(id))).join(", ")} · <b>${x.b}</b> get ${x.bGets.map(id=>label(byId(id))).join(", ")}${x.cpu?' <span class="tag">CPU</span>':""}</div>`).join(""):'<p class="mute">No trades yet.</p>';
+  const L=[...S.trades].reverse();const mine=L.filter(x=>S.user.has(x.a)||S.user.has(x.b)),cpu=L.filter(x=>!S.user.has(x.a)&&!S.user.has(x.b));
+  $("tab-log").innerHTML=`<div class="sec2">Your trades<small>${mine.length}</small></div>${mine.length?`<div class="tcards">${mine.map(x=>tradeCard(x,S.user.has(x.a)?x.a:x.b)).join("")}</div>`:'<div class="empty-note">No trades yet. Tap Trade at the top, or wait for teams to call when you are on the clock.</div>'}
+    ${cpu.length?`<div class="sec2">Around the league<small>${cpu.length}</small></div><div class="tcards">${cpu.map(x=>tradeCard(x)).join("")}</div>`:""}`;
 }
 function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));$("panes").dataset.tab=t;if(S)render()}
 $("tab-mine").addEventListener("click",e=>{if(e.target.id==="exitBtn")$("homeBtn").click()});
@@ -769,14 +847,16 @@ function finish(){
   $("resCols").innerHTML=[...S.user].map(t=>{
     const mine=S.picks.filter(p=>p.owner===t&&p.pl);const nd=needOf(t);
     const ts=tradeSummary(t);
-    let sc=0;const rows=mine.map(p=>{const pl=PLAYERS[p.pl-1];const d=p.n-pl.c;const need=nd.indexOf(posNeed(pl.pos));const s=Math.max(-40,Math.min(40,d))/Math.sqrt(p.n/8+1)+(need>=0?3-need*0.5:-1);sc+=s;return{p,pl,d,need}});
+    let sc=0;mine.forEach(p=>{const pl=PLAYERS[p.pl-1];const d=p.n-pl.c;const need=nd.indexOf(posNeed(pl.pos));sc+=Math.max(-40,Math.min(40,d))/Math.sqrt(p.n/8+1)+(need>=0?3-need*0.5:-1)});
     const avg=mine.length?sc/mine.length+ts.tv/400:0;const gr=GR.find(([c])=>avg>=c)[1];
-    const sec=h=>`<div class="rsec">${h}</div>`;
-    return`<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${logo(t,"tag")} ${esc(tname(t))}</h3><div class="grade">${gr}</div></div>
-      ${sec("Draft picks")}${rows.map(({p,pl,d,need})=>`<div class="log">${label(p)} · <b>${esc(pl.n)}</b> <span class="tag ${need>=0?"need":""}">${pl.pos}</span>${esc(pl.sch)}${ts.viaTrade.has(p.id)?' <span class="tag tr">Via trade</span>':""} <span class="delta ${d>=8?"up":d<=-12?"dn":"mute"}">${d>=8?"Value +"+d:d<=-12?"Reach "+d:"Fair"}</span></div>`).join("")||'<p class="mute">No picks made.</p>'}
-      ${ts.extra.length?sec("Extra picks from trades")+`<div class="chips">${ts.extra.map(p=>`<span class="chip">${esc(p.fut?`2028 Round ${p.r}`:`2027 R${p.r} #${p.n}`)}<small>${esc(p.orig!==t?"from "+T[p.orig][1]:"own pick back")} · ${val(p)} pts</small></span>`).join("")}</div>`:""}
-      ${ts.lines.length?sec(`Trades <span class="small ${ts.tv>=0?"up":"dn"}">net ${ts.tv>=0?"+":""}${ts.tv} pts</span>`)+ts.lines.map(l=>`<div class="log small"><b>With ${esc(T[l.other][1])}:</b> got ${l.gets.map(id=>esc(label(byId(id)))).join(", ")} · gave ${l.gives.map(id=>esc(label(byId(id)))).join(", ")} <span class="${l.d>=0?"up":"dn"}">(${l.d>=0?"+":""}${l.d})</span></div>`).join(""):""}
-    </div>`}).join("");
+    const steals=mine.filter(p=>p.n-PLAYERS[p.pl-1].c>=8).length;
+    return`<section class="msec"><div class="thead" style="--tc:${T[t][2]}"><span class="lg">${t}</span><div class="grow"><h3>${esc(tname(t))}</h3><div class="meta">Needs: ${esc(nd.join(", "))}</div></div>
+      <div class="stats"><div class="stat"><b>${mine.length}</b><span>Picks</span></div><div class="stat"><b>${steals}</b><span>Value picks</span></div><div class="stat"><b>${ts.lines.length}</b><span>Trades</span></div>${ts.lines.length?`<div class="stat"><b class="${ts.tv>=0?"up":"dn"}">${ts.tv>=0?"+":""}${ts.tv}</b><span>Trade pts</span></div>`:""}</div>
+      <div class="gbox"><div class="grade">${gr}</div><span>Draft grade</span></div></div>
+      <div class="sec2">Draft picks<small>${mine.length} players</small></div><div class="strips">${mine.map(p=>pickStrip(p,t)).join("")||'<div class="empty-note">No picks made.</div>'}</div>
+      ${ts.extra.length?`<div class="sec2">Added in trades<small>Picks you still hold</small></div><div class="strips">${ts.extra.map(p=>assetStrip(p,p.fut?`From ${esc(T[p.orig][1])} · next year`:`From ${esc(T[p.orig][1])} · round not drafted`)).join("")}</div>`:""}
+      ${ts.lines.length?`<div class="sec2">Trades<small>Net ${ts.tv>=0?"+":""}${ts.tv} pts</small></div><div class="tcards">${S.trades.filter(x=>x.a===t||x.b===t).map(x=>tradeCard(x,t)).join("")}</div>`:""}
+    </section>`}).join("");
 }
 $("copyBtn").onclick=async()=>{
   const txt=[...S.user].map(t=>{const ts=tradeSummary(t);return tname(t)+"\n"+S.picks.filter(p=>p.owner===t&&p.pl).map(p=>{const pl=PLAYERS[p.pl-1];return`${label(p)}: ${pl.n}, ${pl.pos}, ${pl.sch}`}).join("\n")+(ts.extra.length?"\nExtra picks from trades: "+ts.extra.map(p=>p.fut?`2028 R${p.r} (${p.orig})`:`2027 R${p.r} #${p.n}`).join(", "):"")+(ts.lines.length?"\nTrades: "+ts.lines.map(l=>`with ${T[l.other][1]}: got ${l.gets.map(id=>label(byId(id))).join(", ")}; gave ${l.gives.map(id=>label(byId(id))).join(", ")}`).join(" | "):"")}).join("\n\n")+"\n\n2027 first round\n"+S.picks.filter(p=>p.r===1).map(p=>`${p.n}. ${p.owner}: ${PLAYERS[p.pl-1].n}`).join("\n");
