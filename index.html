@@ -12,11 +12,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.1/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.1/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.1/700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ultra@5.3.1/400.css">
 <style>
 :root{--paper:#fffdf7;--fd:"Kanit","Arial Narrow",system-ui,sans-serif;--fb:"Inter",system-ui,sans-serif;--fp:"Press Start 2P",monospace;color-scheme:light;--bg:#f6f0dd;--card:#fff;--line:#e4dece;--ink:#1c2a21;--mute:#6c7468;--turf:#2a7a45;--turf2:#226a3b;--acc:#f6b91a;--bad:#d4452f;--good:#1f9a52;--lthr:#9a4f25;--chalk:#fffdf6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(70,110,160,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(70,110,160,.13) 1px,transparent 1px),linear-gradient(rgba(70,110,160,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(70,110,160,.06) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:-1px -1px;color:var(--ink);font:16px/1.45 var(--fb);overflow-x:clip}
+body{margin:0;background-color:#ebdfc6;background-repeat:repeat-y;background-position:0 0;color:var(--ink);font:16px/1.45 var(--fb);overflow-x:clip}
 h1,h2,h3,.cond{font-family:var(--fd);font-weight:800!important;letter-spacing:.01em;margin:0;text-transform:uppercase}
 .card .ln,.card .band,.bug #cTeam,.rounds .lbl,button.pri,.lobby h2,#sheetBar b,.grade,.pl .rk,.rr .rk,.bug .lg,.tm .lg,#ticker .tk b,.tm b,.offer h3,.dh h2,.tabs button{font-family:var(--fd)!important;font-weight:800!important;letter-spacing:0}
 .card .ln,.card .band,.rounds .lbl,button.pri,.tabs button,#sheetBar b,.bug #cTeam,.lobby h2{text-transform:uppercase}
@@ -1087,6 +1087,52 @@ renderSetup();
 
 // draft cards (My draft tab + report card): shrink long last names to fit
 new MutationObserver(()=>{if(window._dlnQ)return;window._dlnQ=requestAnimationFrame(()=>{window._dlnQ=0;document.querySelectorAll(".dln").forEach(e=>{if(e.offsetWidth&&e._fit!==e.textContent+innerWidth){e._fit=e.textContent+innerWidth;fitText(e,12)}})})}).observe(document.body,{childList:true,subtree:true});
+
+// page backdrop: a real-looking football field in beige tones, running down the page (redrawn to fit the screen width)
+(function(){
+  let last="",url="";
+  function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+  function draw(){
+    const W=document.documentElement.clientWidth;if(!W)return;
+    const yd=W<700?11:14,ez=10,H=(100+ez)*yd,dpr=Math.min(1.5,window.devicePixelRatio||1),key=W+"|"+dpr;if(key===last)return;last=key;
+    const c=document.createElement("canvas");c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);
+    const R=rnd(20271),PAINT="rgba(250,244,230,.86)",PAINT2="rgba(250,244,230,.62)";
+    // base turf + mowing stripes (alternate 5-yard bands)
+    g.fillStyle="#ebdfc6";g.fillRect(0,0,W,H);
+    
+    // end zone: slightly deeper beige with faint diagonal hatching
+    g.fillStyle="rgba(150,115,60,.07)";g.fillRect(0,0,W,ez*yd);
+    // rough paper / cardboard texture: soft blotches, fine grain speckle and short fibers
+    for(let i=0;i<W*H/7000;i++){const x=R()*W,y=R()*H,r=30+R()*110,gr=g.createRadialGradient(x,y,0,x,y,r);const d=R()<.55;gr.addColorStop(0,d?"rgba(130,100,55,.045)":"rgba(255,251,240,.07)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    const grain=(n,a)=>{for(let i=0;i<n;i++){const x=R()*W,y=R()*H,s=R()<.85?1:1.6;g.fillStyle=R()<.5?`rgba(110,80,40,${a*(0.5+R())})`:`rgba(255,252,244,${a*(0.6+R())})`;g.fillRect(x,y,s,s)}};
+    const fibers=(n,a)=>{for(let i=0;i<n;i++){const x=R()*W,y=R()*H,l=3+R()*9,ang=R()*Math.PI,cv=(R()-.5)*3;
+      g.strokeStyle=R()<.6?`rgba(120,90,45,${a*(0.5+R())})`:`rgba(255,250,240,${a*(0.6+R())})`;g.lineWidth=.6+R()*.5;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(ang)*l/2-cv*Math.sin(ang),y+Math.sin(ang)*l/2+cv*Math.cos(ang),x+Math.cos(ang)*l,y+Math.sin(ang)*l);g.stroke()}};
+    grain(Math.round(W*H/7),.09);fibers(Math.round(W*H/520),.12);
+    g.save();g.beginPath();g.rect(0,0,W,ez*yd);g.clip();g.strokeStyle="rgba(250,244,230,.3)";g.lineWidth=3;
+    for(let x=-ez*yd;x<W+ez*yd;x+=26){g.beginPath();g.moveTo(x,0);g.lineTo(x+ez*yd,ez*yd);g.stroke()}g.restore();
+    const side=W<700?10:22;
+    g.fillStyle=PAINT;g.fillRect(side,0,4,H);g.fillRect(W-side-4,0,4,H);
+    for(let k=0;k<=100;k+=5){const y=(ez+k)*yd;g.fillStyle=PAINT;g.fillRect(side,y-1.5,W-2*side,k===0||k===100?5:3)}
+    const hx=[W*0.40,W*0.60],tick=W<700?6:10;
+    for(let k=1;k<100;k++){if(k%5===0)continue;const y=(ez+k)*yd;g.fillStyle=PAINT2;
+      g.fillRect(side+4,y-1,tick,2);g.fillRect(W-side-4-tick,y-1,tick,2);hx.forEach(x=>g.fillRect(x-tick/2,y-1,tick,2))}
+    // yard numbers in a Clarendon-style slab serif, tall like real field numerals, turned to face each sideline
+    const fs=W<700?46:76;g.font=`400 ${fs}px Ultra, Georgia, serif`;g.textAlign="center";g.textBaseline="middle";
+    const nx=[side+fs*0.62,W-side-fs*0.62];
+    for(let k=10;k<100;k+=10){const n=Math.min(k,100-k),y=(ez+k)*yd;
+      nx.forEach((x,si)=>{g.save();g.translate(x,y);g.rotate(si?-Math.PI/2:Math.PI/2);g.scale(1,1.1);g.fillStyle=PAINT;
+        const s=String(n),half=fs*0.44;g.fillText(s[0],-half,0);g.fillText(s[1],half,0);
+        if(n!==50){const toTop=k<50,dirX=(si?1:-1)*(toTop?1:-1);const ax=dirX*fs*1.16;g.beginPath();g.moveTo(ax-dirX*fs*0.2,-fs*0.15);g.lineTo(ax-dirX*fs*0.2,fs*0.15);g.lineTo(ax+dirX*fs*0.08,0);g.closePath();g.fill()}
+        g.restore()})}
+    // a light pass of grass over the paint so lines and numbers sit in the turf
+    grain(Math.round(W*H/40),.07);fibers(Math.round(W*H/2600),.1);
+    c.toBlob(b=>{if(!b)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+      document.body.style.backgroundImage=`url(${url})`;document.body.style.backgroundSize=`${W}px ${H}px`},"image/png");
+  }
+  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(draw,150)});
+  const go=()=>{last="";draw()};
+  (document.fonts?Promise.all([document.fonts.load('400 40px Ultra'),document.fonts.ready]):Promise.resolve()).then(go,go);draw();
+})();
 </script>
 </body>
 </html>
