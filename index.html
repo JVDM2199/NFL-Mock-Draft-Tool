@@ -472,7 +472,7 @@ footer a{color:inherit}
 </style>
 <footer><details><summary>Data sources</summary>
   <p><b>Consensus rank:</b> 65% where analysts are mocking a player, 35% where current big boards rank him. Mocks (first round, December 2026): PFF (Carragher), CBS Sports (Renner, Wilson, Edwards), DraftTek, Sports Illustrated, Bleacher Report, plus ESPN's Field Yates (top 10). A player left out of a mock's first round counts as pick 45 for that mock. Boards: DraftTek Top 150, NFL Draft Countdown Top 150 and Pro Football Network Top 100 (December 2026). The preseason NFLDraftMock Top 300 is only used to order players deeper than the current boards go. Includes underclassmen projected for 2027, declared or not. No kickers, punters or long snappers are on the board yet.</p>
-  <p><b>Draft order:</b> round 1 from Pro Football Rumors (Dec 14, 2026); rounds 2–7 use each original team's slot. Later-round trades and compensatory picks aren't included yet. Team needs from CBS Sports; IND, GB, LAR, JAX and CHI needs are placeholders, so edit them. Trade values use the Draft Room chart: No. 1 is worth 3,000 points on a smooth curve that keeps top picks at a premium but gives mid and late-round picks more weight than the old Jimmy Johnson chart. Future picks count as a late-round pick of the same round.</p>
+  <p><b>Draft order:</b> round 1 from Pro Football Rumors (Dec 14, 2026); rounds 2–7 use each original team's slot. Later-round trades and compensatory picks aren't included yet. Team needs from CBS Sports; IND, GB, LAR, JAX and CHI needs are placeholders, so edit them. Trade values use the Draft Room chart: No. 1 is worth 3,000 points. Early firsts stay premium without being untouchable (No. 1 is worth about three future firsts), rounds 2–3 hold solid value, and late-round picks taper off. Future picks count as a late-round pick of the same round.</p>
   <p><b>Grades:</b> each pick's slot vs. the player's consensus rank, plus team need and net trade value.</p>
 </details></footer>
 </main>
@@ -539,9 +539,11 @@ const posNeed=p=>p==="DT"?"DL":p;
 const GC={Offense:"#2a7a45",Defense:"#2a7a45","Special teams":"#2a7a45"};
 const GRP={QB:"Offense",RB:"Offense",WR:"Offense",TE:"Offense",OT:"Offense",IOL:"Offense",EDGE:"Defense",DT:"Defense",LB:"Defense",CB:"Defense",S:"Defense",K:"Special teams",P:"Special teams",LS:"Special teams"};
 const PC=Object.fromEntries(Object.entries(GRP).map(([k,g])=>[k,GC[g]]));
-// Draft Room value chart: #1 = 3000, smooth curve that keeps top picks premium
-// but gives mid and late rounds real value (between Jimmy Johnson and modern analytics charts)
-const pv=n=>Math.round(3000*Math.pow((Math.min(Math.max(n,1),260)+4)/5,-0.8));
+// Draft Room value chart (v2, Dec 18 2026): #1 = 3000. Flatter through the early firsts than v1 (so No. 1 is
+// worth ~2.8 future firsts, not ~4), solid value in rounds 2-3, and a steeper fall-off in rounds 5-7.
+// Values are interpolated smoothly (log-log) between these anchor picks.
+const PVA=[[1,3000],[2,2650],[3,2420],[5,2100],[10,1640],[16,1320],[20,1180],[32,900],[48,670],[64,510],[100,325],[150,198],[224,110],[260,90]];
+const pv=n=>{n=Math.min(Math.max(n,1),260);for(let i=1;i<PVA.length;i++){const[a,va]=PVA[i-1],[b,vb]=PVA[i];if(n<=b){const t=Math.log(n/a)/Math.log(b/a);return Math.round(va*Math.pow(vb/va,t))}}return 90};
 const futVal=r=>pv(r*32-8);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
