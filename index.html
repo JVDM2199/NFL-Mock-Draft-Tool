@@ -173,7 +173,10 @@ body.inroom header button{min-height:36px;font-size:14px}
 .rounds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rounds .lbl{font:800 21px var(--fb);margin-right:6px;flex:none;display:flex;align-items:center;gap:8px}
 .rounds .lbl::before{content:"";width:6px;height:22px;background:repeating-linear-gradient(var(--turf) 0 3px,transparent 3px 6px);border-radius:2px}
-#bgrid{padding:4px 2px 8px}
+#bgrid{padding:4px 2px 8px;position:relative}
+#bgrid>.bgl{position:absolute;left:0;top:0;pointer-events:none;z-index:4;opacity:0;background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.18) 35%,rgba(255,255,255,.6) 50%,rgba(255,255,255,.18) 65%,transparent 85%)}
+.tw{transition:transform .24s cubic-bezier(.4,0,.6,1)}
+.tw.now{transform:translateY(-7px);transition:transform .34s cubic-bezier(.3,0,.4,1) .26s}
 @media(min-width:1000px){.bgrid:not(.cmp){grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.bgrid:not(.cmp) .card{min-height:118px}.bgrid:not(.cmp) .card .ln{font-size:22px}.bgrid:not(.cmp) .card .fn{font-size:14px}.bgrid:not(.cmp) .card .band{font-size:15px;padding:5px 8px}}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 @media(max-width:420px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -200,8 +203,6 @@ body.inroom header button{min-height:36px;font-size:14px}
 .tw .card.empty{background:#fbf7ea!important}
 .tw .card.empty .band{opacity:.9}
 .tw.now{filter:drop-shadow(0 1px .5px rgba(60,40,5,.35)) drop-shadow(0 0 5px rgba(246,185,26,.7)) drop-shadow(0 6px 8px rgba(60,40,5,.16))}
-.tw{position:relative;will-change:transform}
-.tw .gl{position:absolute;inset:0 -6px 7px;pointer-events:none;z-index:3;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.5) 50%,rgba(255,255,255,.12) 62%,transparent 78%);opacity:0;transform:translateX(-60%)}
 .tw.now .card{background:#fff8de!important}
 .tw .card.mine{box-shadow:inset 0 -9px 0 var(--acc)!important;background:#ffefbf!important}
 .tw .card.empty.mine{background:#fff3cf!important}
@@ -550,7 +551,7 @@ function start(){
   const future=[];Object.keys(T).forEach(t=>{for(let r=1;r<=3;r++)future.push({id:`F${t}${r}`,fut:true,r,owner:t,orig:t})});
   S={picks:picks.filter(p=>p.r<=cfg.rounds),extra:picks.filter(p=>p.r>cfg.rounds),future,cur:0,started:false,taken:new Set(),trades:[],user:new Set(cfg.teams),declined:new Set()};
   $("setup").classList.add("hide");$("results").classList.add("hide");$("room").classList.remove("hide");$("homeBtn").classList.remove("hide");
-  paused=false;pauseIcon();document.body.classList.add("inroom");posFilter="All";viewRound=0;lastSeen=0;$("ticker").innerHTML="";animN=0;setTab("board");setSheet("min");tick();window.scrollTo(0,0);
+  paused=false;pauseIcon();document.body.classList.add("inroom");posFilter="All";viewRound=0;lastSeen=0;$("ticker").innerHTML="";gleamCur=-1;setTab("board");setSheet("min");tick();window.scrollTo(0,0);
 }
 $("goBtn").onclick=()=>{S.started=true;if(sheet==="min")setSheet(lastOpen.s,lastOpen.h);tick()};
 $("lobbyTrade").onclick=()=>openTrade();
@@ -732,25 +733,24 @@ function renderPlayers(){
   $("plist").innerHTML=L.slice(0,80).map(p=>`<div class="pl"><div class="rk">${p.c}</div><div><b>${esc(p.n)}</b><div class="meta"><span class="tag ${nd.includes(posNeed(p.pos))?"need":""}" >${p.pos}</span>${esc(p.sch)}</div><div class="src">${src(p)}</div></div>${me?`<button class="pri" data-draft="${p.id}">Draft</button>`:""}</div>`).join("")||'<p class="mute">No players match.</p>';
 }
 // update only cards that changed so the rolling wave never restarts
-function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;const gl=document.createElement("i");gl.className="gl";n.appendChild(gl);return n}
-// draft wave: each pick rolls a crowd-style wave through the last few cards into the pick and on to the next team.
-// cards still mid-wave are left alone, so back-to-back picks merge into one crest that travels with the draft.
-let animN=0;
-const WV=[{step:150,lift:780,gl:640,back:4,h:7},{step:115,lift:600,gl:500,back:4,h:7},{step:60,lift:340,gl:300,back:2,h:5}];
-function waveFrom(g,k){
-  const c=WV[cfg.speed];if(!c||paused||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const ease="cubic-bezier(.37,0,.63,1)";const start=Math.max(0,k-c.back),end=Math.min(g.children.length-1,k+1);
-  for(let i=start,n=0;i<=end;i++,n++){
-    const el=g.children[i];if(!el||el._waving)continue;
-    const peak=i===k?c.h+2:i===k+1?c.h-1:c.h;const delay=n*c.step;el._waving=true;
-    el.animate([{transform:"translateY(0)"},{transform:`translateY(-${peak}px)`,offset:.45},{transform:"translateY(0)"}],{duration:c.lift,delay,easing:ease}).onfinish=()=>{el._waving=false};
-    const gl=el.querySelector(".gl");if(gl)gl.animate([{transform:"translateX(-60%)",opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.75},{transform:"translateX(60%)",opacity:0}],{duration:c.gl,delay:delay+c.lift*.1,easing:"linear"});
-  }
+function mk(h){const d=document.createElement("div");d.innerHTML=h;const n=d.firstElementChild;n._h=h;return n}
+// one board-level gleam that glides forward to the team on the clock; one raised card (the team on the clock)
+let gleamCur=-1;
+function boardGleam(g,fromEl,toEl){
+  const ms=[1150,600,0,0][cfg.speed];if(!ms||paused||!toEl||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  let gl=g.querySelector(":scope>.bgl");if(!gl){gl=document.createElement("i");gl.className="bgl";g.appendChild(gl)}
+  gl.getAnimations().forEach(a=>a.cancel());
+  const w=toEl.offsetWidth,h=toEl.offsetHeight,tx=toEl.offsetLeft,ty=toEl.offsetTop;
+  gl.style.width=w+"px";gl.style.height=h+"px";
+  const sameRow=fromEl&&fromEl.offsetTop===ty&&fromEl.offsetLeft<tx;
+  const sx=sameRow?fromEl.offsetLeft:tx-w*0.9;
+  gl.animate([{transform:`translate(${sx}px,${ty}px)`,opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.7},{transform:`translate(${tx}px,${ty}px)`,opacity:0}],{duration:ms,easing:"cubic-bezier(.37,0,.63,1)",fill:"both"});
 }
 function patchGrid(g,html,r){
   const kids=g.children;
-  if(g._r!==r||kids.length!==html.length||g._w!==innerWidth<1000){g.replaceChildren(...html.map(mk));g._r=r;g._w=innerWidth<1000;return}
-  html.forEach((h,k)=>{const o=kids[k];if(o._h===h)return;const n=mk(h);o.className=n.className;o.setAttribute("style",n.getAttribute("style")||"");o.querySelector(".card").replaceWith(n.querySelector(".card"));o._h=h});
+  const cards=g.querySelectorAll(":scope>.tw");
+  if(g._r!==r||cards.length!==html.length||g._w!==innerWidth<1000){g.replaceChildren(...html.map(mk));g._r=r;g._w=innerWidth<1000;return}
+  html.forEach((h,k)=>{const o=cards[k];if(o._h===h)return;const n=mk(h);o.className=n.className;o.setAttribute("style",n.getAttribute("style")||"");o.querySelector(".card").replaceWith(n.querySelector(".card"));o._h=h});
 }
 function renderBoard(){
   const curR=curPick()?curPick().r:1,maxR=S.picks[S.picks.length-1].r;
@@ -768,7 +768,8 @@ function renderBoard(){
     const now=i===S.cur&&S.started;
     return`<div class="tw t${p.n%3} ${now?"now":""}"${W}><div class="card empty ${now?"now":""} ${isUser(p.owner)?"mine":""}" style="--tc:${tc};--t2:${T2[p.owner]}">${hd}<div class="tn"><span class="pn">${no}</span>${innerWidth<1000?"":" "+esc(T[p.owner][0])}${via?`<span class="small">${via}</span>`:""}</div>${now?`<div class="otc">${isUser(p.owner)?"You're on the clock":"On the clock"}</div>`:"<div></div>"}</div></div>`}).filter(Boolean);
   patchGrid($("bgrid"),html,r);
-  {const lp=S.picks[S.cur-1];if(lp&&lp.pl&&lp.n!==animN){animN=lp.n;if(lp.r===r&&S.started){const g=$("bgrid").children;const k=(lp.n-1)%32;const nx=curPick()&&curPick().r===r?g[k+1]:null;if(g[k])waveFrom($("bgrid"),k)}}}
+  {const g=$("bgrid");if(S.started&&S.cur!==gleamCur){const prev=gleamCur;gleamCur=S.cur;const cp=curPick();const cards=g.querySelectorAll(":scope>.tw");
+    if(prev>=0&&cp&&cp.r===r&&S.picks[prev]&&S.picks[prev].r===r)boardGleam(g,cards[(S.picks[prev].n-1)%32],cards[(cp.n-1)%32]);}}
   requestAnimationFrame(()=>document.querySelectorAll("#bgrid .ln, #bgrid .band .nk").forEach(e=>{const ck=(innerWidth<1000?"c":"l")+e.textContent;if(fitCache.has(ck)){const v=fitCache.get(ck);if(v)e.style.fontSize=v;return}const done=()=>fitCache.set(ck,e.style.fontSize||"");let s=parseFloat(getComputedStyle(e).fontSize),g=0;while(e.scrollWidth>e.clientWidth+1&&s>8&&g++<12){s-=0.5;e.style.fontSize=s+"px"};done()}));
   $("legend").innerHTML='<span>Green or red number on a card = value or reach vs. consensus rank</span>';
   if(S.cur>lastSeen)lastSeen=S.picks[S.cur-1]?S.picks[S.cur-1].n:0;
